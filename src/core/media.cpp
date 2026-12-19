@@ -4,7 +4,9 @@
 #include "media.h"
 
 #include <QCoreApplication>
+#include <QFileInfo>
 #include <QLocale>
+#include <QRegularExpression>
 #include <QStringList>
 
 #include <algorithm>
@@ -70,8 +72,56 @@ TrackList tracksOfType(const TrackList &tracks, TrackType type)
     return out;
 }
 
+namespace {
+
+// "…[T4TSA.cc].spa-MX.synced.srt" → "Spanish (México) · synced": what a
+// subtitle file is, from the end of its name (the engine and most sites name
+// them so). Empty when nothing there says.
+QString subtitleFileLabel(const QString &path)
+{
+    static const QRegularExpression language(QStringLiteral("^([a-zA-Z]{2,3})(?:[-_]([a-zA-Z]{2}))?$"));
+    QStringList parts = QFileInfo(path).fileName().split(QLatin1Char('.'));
+    if (parts.size() < 2)
+        return {};
+    parts.removeLast(); // the extension
+    QStringList tags;
+    QString name;
+    // From the end: tags, then the language; the rest is the video's name.
+    for (int i = int(parts.size()) - 1; i > 0 && name.isEmpty(); --i) {
+        const QString token = parts.at(i).toLower();
+        if (token == QLatin1String("synced"))
+            tags.prepend(QCoreApplication::translate("Languages", "synced"));
+        else if (token == QLatin1String("forced"))
+            tags.prepend(QCoreApplication::translate("Languages", "forced"));
+        else if (token == QLatin1String("sdh") || token == QLatin1String("hi") || token == QLatin1String("cc"))
+            tags.prepend(QCoreApplication::translate("Languages", "for the deaf"));
+        else if (const auto m = language.match(parts.at(i)); m.hasMatch()) {
+            const QLocale::Language lang = QLocale::codeToLanguage(m.captured(1).toLower());
+            if (lang == QLocale::AnyLanguage || lang == QLocale::C)
+                break;
+            name = languageName(lang);
+            if (const QLocale::Territory where = QLocale::codeToTerritory(m.captured(2).toUpper());
+                !m.captured(2).isEmpty() && where != QLocale::AnyTerritory)
+                name += QStringLiteral(" (%1)").arg(QLocale(lang, where).nativeTerritoryName());
+        } else {
+            break;
+        }
+    }
+    if (name.isEmpty() && tags.isEmpty())
+        return {};
+    return (QStringList{name} + tags).filter(QRegularExpression(QStringLiteral("."))).join(QStringLiteral(" · "));
+}
+
+} // namespace
+
 QString trackLabel(const Track &track)
 {
+    if (track.external && !track.externalFile.isEmpty()) {
+        const QString fromName = subtitleFileLabel(track.externalFile);
+        if (!fromName.isEmpty())
+            return fromName;
+    }
+
     // The language first: titles are often the same long text on every
     // track ("Downloaded from…"), and get cut short in menus.
     QStringList parts;

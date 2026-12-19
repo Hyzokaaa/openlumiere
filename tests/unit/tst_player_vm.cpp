@@ -6,6 +6,7 @@
 #include "player_vm.h"
 
 #include <QSignalSpy>
+#include <QFileInfo>
 #include <QTest>
 
 using namespace ol;
@@ -15,6 +16,24 @@ class TestPlayerVm : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
+    void subtitleFilesAreNamedByLanguage_data()
+    {
+        QTest::addColumn<QString>("file");
+        QTest::addColumn<QString>("label");
+        QTest::newRow("downloaded") << "/data/subtitles/02. Show [T4TSA.cc].spa-MX.srt" << "Spanish (México)";
+        QTest::newRow("synced") << "/data/subtitles/02. Show [T4TSA.cc].spa-MX.synced.srt" << "Spanish (México) · synced";
+        QTest::newRow("two letters") << "/videos/Film.en.forced.srt" << "English · forced";
+        QTest::newRow("deaf") << "/videos/Film.eng.sdh.srt" << "English · for the deaf";
+        QTest::newRow("no language") << "/videos/Film.srt" << "Film.srt";
+    }
+    void subtitleFilesAreNamedByLanguage()
+    {
+        QFETCH(QString, file);
+        QFETCH(QString, label);
+        Track t{TrackType::Subtitle, 3, QFileInfo(file).fileName(), {}, QStringLiteral("subrip"), true, true, file};
+        QCOMPARE(trackLabel(t), label);
+    }
+
     void openLoadsMediaAndMirrorsState()
     {
         FakePlayerBackend backend;

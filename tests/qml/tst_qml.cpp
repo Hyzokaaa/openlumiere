@@ -216,6 +216,21 @@ public:
         m_engine.emitStatus(QStringLiteral("animetosho_net"), ProviderState::Done, 1);
         m_engine.emitStatus(QStringLiteral("subdl"), ProviderState::Failed, 0, QStringLiteral("ConnectionError"));
     }
+    Q_INVOKABLE void endSearch() { m_engine.emitDone(); }
+    // Every site of a real search silent until the end.
+    Q_INVOKABLE void reportNoAnswer()
+    {
+        const QStringList sites{QStringLiteral("animetosho_net"), QStringLiteral("gestdown"), QStringLiteral("opensubtitles"),
+                                QStringLiteral("opensubtitlescom"), QStringLiteral("subtis"), QStringLiteral("subtitulamostv"),
+                                QStringLiteral("yifysubtitles")};
+        for (const QString &s : sites)
+            m_engine.emitStatus(s, ProviderState::Searching);
+        for (const QString &s : sites)
+            m_engine.emitStatus(s, ProviderState::Timeout);
+        m_engine.emitDone();
+    }
+    // A subtitle file added to what plays, as downloads and syncs are.
+    Q_INVOKABLE void addSubtitleFile(const QString &path) { m_backend.addSubtitle(MediaSource{path}); }
     Q_INVOKABLE QString pendingDownload() const { return m_engine.pendingDownload(); }
     Q_INVOKABLE void finishDownload()
     {

@@ -32,6 +32,8 @@ class SubtitlesVm : public QObject
     Q_PROPERTY(bool busy READ busy NOTIFY changed)
     Q_PROPERTY(bool canSync READ canSync NOTIFY changed)
     Q_PROPERTY(bool syncing READ syncing NOTIFY changed)
+    // The languages searched, as people say them: "español o inglés".
+    Q_PROPERTY(QString languagesText READ languagesText NOTIFY changed)
 
 public:
     explicit SubtitlesVm(SubtitleService *service, QObject *parent = nullptr);
@@ -40,6 +42,7 @@ public:
     QString phase() const;
     QString error() const;
     QVariantList providers() const;
+    QString languagesText() const;
     QVariantList results() const;
     bool busy() const;
     bool canSync() const;

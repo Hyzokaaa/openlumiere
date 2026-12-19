@@ -401,6 +401,18 @@
       <source>Vietnamese</source>
       <translation>Vietnamita</translation>
     </message>
+    <message>
+      <source>synced</source>
+      <translation>sincronizado</translation>
+    </message>
+    <message>
+      <source>forced</source>
+      <translation>forzados</translation>
+    </message>
+    <message>
+      <source>for the deaf</source>
+      <translation>para sordos</translation>
+    </message>
   </context>
   <context>
     <name>SettingsSchema</name>
@@ -1258,6 +1270,13 @@
     </message>
   </context>
   <context>
+    <name>ol::SubtitlesVm</name>
+    <message>
+      <source>%1 or %2</source>
+      <translation>%1 o %2</translation>
+    </message>
+  </context>
+  <context>
     <name>ol::UpdateChecker</name>
     <message>
       <source>Checking for updates…</source>
@@ -1758,12 +1777,48 @@
       <translation>Pistas</translation>
     </message>
     <message>
+      <source>file</source>
+      <translation>archivo</translation>
+    </message>
+    <message>
+      <source>in the video</source>
+      <translation>en el vídeo</translation>
+    </message>
+    <message>
       <source>Off</source>
       <translation>Desactivados</translation>
     </message>
     <message>
-      <source>file</source>
-      <translation>archivo</translation>
+      <source>Adjust</source>
+      <translation>Ajustar</translation>
+    </message>
+    <message>
+      <source>Delay</source>
+      <translation>Retraso</translation>
+    </message>
+    <message>
+      <source>Show 0.1 s earlier</source>
+      <translation>Mostrar 0,1 s antes</translation>
+    </message>
+    <message>
+      <source>Show 0.1 s later</source>
+      <translation>Mostrar 0,1 s después</translation>
+    </message>
+    <message>
+      <source>Reset</source>
+      <translation>Restablecer</translation>
+    </message>
+    <message>
+      <source>Syncing…</source>
+      <translation>Sincronizando…</translation>
+    </message>
+    <message>
+      <source>Sync with the audio</source>
+      <translation>Sincronizar con el audio</translation>
+    </message>
+    <message>
+      <source>Only subtitles from a file can be synced.</source>
+      <translation>Solo se pueden sincronizar los subtítulos de un archivo.</translation>
     </message>
     <message>
       <source>Search online</source>
@@ -1782,6 +1837,50 @@
       <translation>Buscar de nuevo</translation>
     </message>
     <message>
+      <source>Searching %1 sites… (%2 answered)</source>
+      <translation>Buscando en %1 sitios… (%2 han respondido)</translation>
+    </message>
+    <message>
+      <source>No site answered</source>
+      <translation>Ningún sitio respondió</translation>
+    </message>
+    <message>
+      <source>No results</source>
+      <translation>Sin resultados</translation>
+    </message>
+    <message>
+      <source>1 subtitle</source>
+      <translation>1 subtítulo</translation>
+    </message>
+    <message>
+      <source>%1 subtitles</source>
+      <translation>%1 subtítulos</translation>
+    </message>
+    <message>
+      <source>from 1 site</source>
+      <translation>de 1 sitio</translation>
+    </message>
+    <message>
+      <source>from %1 sites</source>
+      <translation>de %1 sitios</translation>
+    </message>
+    <message>
+      <source>1 did not answer</source>
+      <translation>1 no respondió</translation>
+    </message>
+    <message>
+      <source>%1 did not answer</source>
+      <translation>%1 no respondieron</translation>
+    </message>
+    <message>
+      <source>Hide details</source>
+      <translation>Ocultar detalles</translation>
+    </message>
+    <message>
+      <source>Details</source>
+      <translation>Detalles</translation>
+    </message>
+    <message>
       <source>searching…</source>
       <translation>buscando…</translation>
     </message>
@@ -1796,6 +1895,22 @@
     <message>
       <source>stopped</source>
       <translation>detenido</translation>
+    </message>
+    <message>
+      <source>The search failed: %1</source>
+      <translation>La búsqueda falló: %1</translation>
+    </message>
+    <message>
+      <source>No site answered in time. It may be your connection, or the sites are busy.</source>
+      <translation>Ningún sitio respondió a tiempo. Puede ser tu conexión o que los sitios estén ocupados.</translation>
+    </message>
+    <message>
+      <source>No site has subtitles in %1 for this video.</source>
+      <translation>Ningún sitio tiene subtítulos en %1 para este vídeo.</translation>
+    </message>
+    <message>
+      <source>Try again</source>
+      <translation>Reintentar</translation>
     </message>
     <message>
       <source>Exact file</source>
@@ -1820,26 +1935,6 @@
     <message>
       <source>Use</source>
       <translation>Usar</translation>
-    </message>
-    <message>
-      <source>Searching…</source>
-      <translation>Buscando…</translation>
-    </message>
-    <message>
-      <source>Search failed: %1</source>
-      <translation>Falló la búsqueda: %1</translation>
-    </message>
-    <message>
-      <source>No subtitles found in these languages.</source>
-      <translation>No se encontraron subtítulos en estos idiomas.</translation>
-    </message>
-    <message>
-      <source>Delay: right click › Subtitles (Z / X). Out of sync? Right click › Subtitles › Sync with the audio.</source>
-      <translation>Retraso: clic derecho › Subtítulos (Z / X). ¿Desincronizados? Clic derecho › Subtítulos › Sincronizar con el audio.</translation>
-    </message>
-    <message>
-      <source>Delay: right click › Subtitles (Z / X). Only subtitles loaded from a file can be synced with the audio, not the ones inside the video.</source>
-      <translation>Retraso: clic derecho › Subtítulos (Z / X). Solo se pueden sincronizar con el audio los subtítulos cargados de un archivo, no los que van dentro del vídeo.</translation>
     </message>
   </context>
   <context>

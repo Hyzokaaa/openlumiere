@@ -82,6 +82,33 @@ Item {
             tryVerify(() => testSubtitles.results[0].loaded)
         }
 
+        function test_subtitleTabSaysWhatHappened() {
+            testActions.trigger("view.toggleSubtitlePanel")
+            // Files are named by language, embedded tracks say where they are.
+            fixture.addSubtitleFile("/data/subtitles/Amber Tide.spa-MX.synced.srt")
+            tryVerify(() => testPlayer.subtitleTracks.some(t => t.label === "Spanish (México) · synced"))
+            // The one on screen can be adjusted from here.
+            const adjust = findChild(panel, "adjustSection")
+            tryVerify(() => adjust.visible)
+            mouseClick(findChild(panel, "delayLater"))
+            tryCompare(findChild(panel, "delayValue"), "text", "+0.10 s")
+            testActions.trigger("subtitles.delayReset")
+            verify(findChild(panel, "syncButton").enabled)
+
+            // Results: one line about the sites.
+            testActions.trigger("subtitles.search")
+            fixture.reportSearch()
+            fixture.endSearch()
+            tryCompare(findChild(panel, "resultsView"), "count", 2)
+            compare(findChild(panel, "searchSummary").text, "2 subtitles · from 2 sites · 1 did not answer")
+
+            // Nobody answered: say so, and offer to try again.
+            testActions.trigger("subtitles.search")
+            fixture.reportNoAnswer()
+            tryCompare(findChild(panel, "resultsView"), "count", 0)
+            tryVerify(() => findChild(panel, "searchEmpty").text.indexOf("No site answered") === 0)
+        }
+
         function test_zzScreenshots() {
             if (fixture.shotsDir.length === 0)
                 skip("OL_QML_SHOTS not set")
@@ -90,10 +117,22 @@ Item {
             grabImage(root).save(fixture.shotsDir + "/panel-playlist.png")
             testActions.trigger("view.toggleSubtitlePanel")
             testActions.trigger("subtitles.search")
+            fixture.addSubtitleFile("/data/subtitles/Amber Tide.spa-MX.synced.srt")
+            testActions.trigger("subtitles.delayStep", 0.3)
             fixture.reportSearch()
+            waitForRendering(panel)
+            grabImage(root).save(fixture.shotsDir + "/panel-subtitles-searching.png")
+            fixture.endSearch()
             tryCompare(findChild(panel, "resultsView"), "count", 2)
             waitForRendering(panel)
             grabImage(root).save(fixture.shotsDir + "/panel-subtitles.png")
+            mouseClick(findChild(panel, "searchDetails"))
+            waitForRendering(panel)
+            grabImage(root).save(fixture.shotsDir + "/panel-subtitles-details.png")
+            testActions.trigger("subtitles.search")
+            fixture.reportNoAnswer()
+            waitForRendering(panel)
+            grabImage(root).save(fixture.shotsDir + "/panel-subtitles-noanswer.png")
         }
     }
 }

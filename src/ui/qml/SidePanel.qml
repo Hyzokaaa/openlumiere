@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import OpenLumiere.Vm
+import "Format.js" as Format
 
 // Right panel with two pages: playlist (first, the usual one) and subtitles.
 Rectangle {
@@ -247,10 +248,41 @@ Rectangle {
             Layout.fillHeight: true
             spacing: 0
 
+            // What is on screen, and what else there is.
             SectionTitle {
                 Layout.margins: 16
                 Layout.bottomMargin: 6
                 text: qsTr("Tracks")
+            }
+            Repeater {
+                model: panel.player.subtitleTracks
+                delegate: Row_ {
+                    id: trackRow
+                    required property var modelData
+                    Layout.fillWidth: true
+                    current: modelData.selected
+                    TapHandler { onTapped: panel.actions.trigger("tracks.selectSubtitle", trackRow.modelData.id) }
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 16
+                        anchors.rightMargin: 16
+                        spacing: 12
+                        SvgIcon { path: Icons.check; size: 16; color: Theme.accent; opacity: trackRow.current ? 1 : 0 }
+                        FitText {
+                            Layout.fillWidth: true
+                            text: trackRow.modelData.label
+                            elide: Text.ElideMiddle
+                            color: Theme.text
+                            font.pixelSize: Theme.fontSize
+                            font.weight: trackRow.current ? Font.DemiBold : Font.Normal
+                        }
+                        Text {
+                            text: trackRow.modelData.external ? qsTr("file") : qsTr("in the video")
+                            color: Theme.textMuted
+                            font.pixelSize: Theme.smallFontSize
+                        }
+                    }
+                }
             }
             Row_ {
                 id: offRow
@@ -271,36 +303,6 @@ Rectangle {
                     }
                 }
             }
-            Repeater {
-                model: panel.player.subtitleTracks
-                delegate: Row_ {
-                    id: trackRow
-                    required property var modelData
-                    Layout.fillWidth: true
-                    current: modelData.selected
-                    TapHandler { onTapped: panel.actions.trigger("tracks.selectSubtitle", trackRow.modelData.id) }
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 16
-                        anchors.rightMargin: 16
-                        spacing: 12
-                        SvgIcon { path: Icons.check; size: 16; color: Theme.accent; opacity: trackRow.current ? 1 : 0 }
-                        FitText {
-                            Layout.fillWidth: true
-                            text: trackRow.modelData.label
-                            elide: Text.ElideRight
-                            color: Theme.text
-                            font.pixelSize: Theme.fontSize
-                            font.weight: trackRow.current ? Font.DemiBold : Font.Normal
-                        }
-                        Text {
-                            text: trackRow.modelData.external ? qsTr("file") : trackRow.modelData.codec.toUpperCase()
-                            color: Theme.textMuted
-                            font.pixelSize: Theme.smallFontSize
-                        }
-                    }
-                }
-            }
             SmallButton {
                 Layout.leftMargin: 16
                 Layout.topMargin: 8
@@ -309,14 +311,86 @@ Rectangle {
                 onClicked: panel.actions.trigger("subtitles.loadDialog")
             }
 
+            // Fixing the one on screen: when it shows, and against the audio.
+            ColumnLayout {
+                objectName: "adjustSection"
+                visible: panel.player.subtitleSelected
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.topMargin: 18
+                spacing: 8
+                SectionTitle { text: qsTr("Adjust") }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 6
+                    Text {
+                        text: qsTr("Delay")
+                        color: Theme.text
+                        font.pixelSize: Theme.fontSize
+                    }
+                    Item { Layout.fillWidth: true }
+                    SmallButton {
+                        objectName: "delayEarlier"
+                        Layout.preferredWidth: 34
+                        text: "−"
+                        ToolTip.visible: hovered
+                        ToolTip.text: qsTr("Show 0.1 s earlier")
+                        ToolTip.delay: 500
+                        onClicked: panel.actions.trigger("subtitles.delayStep", -0.1)
+                    }
+                    Text {
+                        objectName: "delayValue"
+                        Layout.preferredWidth: 60
+                        horizontalAlignment: Text.AlignHCenter
+                        text: Format.delay(panel.player.subtitleDelay, Qt.locale())
+                        color: panel.player.subtitleDelay !== 0 ? Theme.accent : Theme.text
+                        font.pixelSize: Theme.fontSize
+                        font.features: { "tnum": 1 }
+                    }
+                    SmallButton {
+                        objectName: "delayLater"
+                        Layout.preferredWidth: 34
+                        text: "+"
+                        ToolTip.visible: hovered
+                        ToolTip.text: qsTr("Show 0.1 s later")
+                        ToolTip.delay: 500
+                        onClicked: panel.actions.trigger("subtitles.delayStep", 0.1)
+                    }
+                    SmallButton {
+                        text: qsTr("Reset")
+                        enabled: panel.player.subtitleDelay !== 0
+                        onClicked: panel.actions.trigger("subtitles.delayReset")
+                    }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 10
+                    SmallButton {
+                        objectName: "syncButton"
+                        text: panel.subtitles.syncing ? qsTr("Syncing…") : qsTr("Sync with the audio")
+                        enabled: panel.subtitles.canSync
+                        onClicked: panel.actions.trigger("subtitles.syncAudio")
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        visible: !panel.subtitles.canSync && !panel.subtitles.syncing
+                        text: qsTr("Only subtitles from a file can be synced.")
+                        color: Theme.textMuted
+                        font.pixelSize: Theme.smallFontSize
+                        wrapMode: Text.WordWrap
+                    }
+                }
+            }
+
             // Online search (SubHunter engine).
             RowLayout {
                 visible: panel.subtitles.available
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
-                Layout.topMargin: 18
-                Layout.bottomMargin: 8
+                Layout.topMargin: 22
+                Layout.bottomMargin: 6
                 SectionTitle { text: qsTr("Search online") }
                 Item { Layout.fillWidth: true }
                 SmallButton {
@@ -329,40 +403,128 @@ Rectangle {
                 }
             }
 
-            Flow {
+            // One line about the sites; the details fold out.
+            ColumnLayout {
+                id: sites
+                objectName: "searchStatus"
                 visible: panel.subtitles.available && panel.subtitles.providers.length > 0
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
                 spacing: 6
-                Repeater {
-                    model: panel.subtitles.providers
-                    delegate: Rectangle {
-                        id: chip
-                        required property var modelData
-                        readonly property bool good: modelData.state === "done" && modelData.count > 0
-                        readonly property bool bad: modelData.state === "failed" || modelData.state === "timeout"
-                        implicitWidth: chipText.implicitWidth + 18
-                        implicitHeight: chipText.implicitHeight + 6
-                        radius: height / 2
-                        color: good ? "#1c2a27" : bad ? "#2e2318" : Theme.hover
-                        ToolTip.visible: chipHover.hovered && modelData.error.length > 0
-                        ToolTip.text: modelData.error
-                        HoverHandler { id: chipHover }
-                        Text {
-                            id: chipText
-                            anchors.centerIn: parent
-                            font.pixelSize: Theme.smallFontSize
-                            color: chip.good ? "#7ee2cf" : chip.bad ? "#f4b77a" : Theme.textDim
-                            text: chip.modelData.name + " · " + ({
-                                "searching": qsTr("searching…"),
-                                "done": String(chip.modelData.count),
-                                "failed": qsTr("failed"),
-                                "timeout": qsTr("no answer"),
-                                "cancelled": qsTr("stopped"),
-                            })[chip.modelData.state]
+                readonly property var all: panel.subtitles.providers
+                readonly property int answered: all.filter(p => p.state !== "searching").length
+                readonly property int found: all.filter(p => p.state === "done" && p.count > 0).length
+                readonly property int silent: all.filter(p => p.state === "timeout" || p.state === "failed").length
+                property bool expanded: false
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    Text {
+                        objectName: "searchSummary"
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        color: Theme.textDim
+                        font.pixelSize: Theme.smallFontSize
+                        text: {
+                            const searching = panel.subtitles.phase === "searching"
+                            if (searching)
+                                return qsTr("Searching %1 sites… (%2 answered)").arg(sites.all.length).arg(sites.answered)
+                            if (sites.silent === sites.all.length)
+                                return qsTr("No site answered")
+                            if (results.count === 0)
+                                return qsTr("No results")
+                            let line = results.count === 1 ? qsTr("1 subtitle") : qsTr("%1 subtitles").arg(results.count)
+                            line += " · " + (sites.found === 1 ? qsTr("from 1 site") : qsTr("from %1 sites").arg(sites.found))
+                            if (sites.silent > 0)
+                                line += " · " + (sites.silent === 1 ? qsTr("1 did not answer") : qsTr("%1 did not answer").arg(sites.silent))
+                            return line
                         }
                     }
+                    Text {
+                        objectName: "searchDetails"
+                        text: sites.expanded ? qsTr("Hide details") : qsTr("Details")
+                        color: Theme.accent
+                        font.pixelSize: Theme.smallFontSize
+                        TapHandler { onTapped: sites.expanded = !sites.expanded }
+                        HoverHandler { cursorShape: Qt.PointingHandCursor }
+                    }
+                }
+                // How far the search is.
+                Rectangle {
+                    visible: panel.subtitles.phase === "searching"
+                    Layout.fillWidth: true
+                    implicitHeight: 3
+                    radius: 1.5
+                    color: Theme.track
+                    Rectangle {
+                        width: parent.width * (sites.all.length > 0 ? sites.answered / sites.all.length : 0)
+                        height: parent.height
+                        radius: 1.5
+                        color: Theme.accent
+                        Behavior on width { NumberAnimation { duration: 200 } }
+                    }
+                }
+                Flow {
+                    visible: sites.expanded
+                    Layout.fillWidth: true
+                    spacing: 6
+                    Repeater {
+                        model: sites.all
+                        delegate: Rectangle {
+                            id: chip
+                            required property var modelData
+                            readonly property bool good: modelData.state === "done" && modelData.count > 0
+                            readonly property bool bad: modelData.state === "failed" || modelData.state === "timeout"
+                            implicitWidth: chipText.implicitWidth + 18
+                            implicitHeight: chipText.implicitHeight + 6
+                            radius: height / 2
+                            color: good ? "#1c2a27" : bad ? "#2e2318" : Theme.hover
+                            ToolTip.visible: chipHover.hovered && modelData.error.length > 0
+                            ToolTip.text: modelData.error
+                            HoverHandler { id: chipHover }
+                            Text {
+                                id: chipText
+                                anchors.centerIn: parent
+                                font.pixelSize: Theme.smallFontSize
+                                color: chip.good ? "#7ee2cf" : chip.bad ? "#f4b77a" : Theme.textDim
+                                text: chip.modelData.name + " · " + ({
+                                    "searching": qsTr("searching…"),
+                                    "done": String(chip.modelData.count),
+                                    "failed": qsTr("failed"),
+                                    "timeout": qsTr("no answer"),
+                                    "cancelled": qsTr("stopped"),
+                                })[chip.modelData.state]
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Nothing to list: why, and what to do.
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.margins: 16
+                visible: panel.subtitles.available && results.count === 0 && panel.subtitles.phase !== "searching"
+                         && panel.subtitles.phase !== "idle"
+                spacing: 10
+                Text {
+                    objectName: "searchEmpty"
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    color: Theme.textDim
+                    font.pixelSize: Theme.fontSize
+                    text: panel.subtitles.phase === "failed"
+                          ? qsTr("The search failed: %1").arg(panel.subtitles.error)
+                          : sites.all.length > 0 && sites.silent === sites.all.length
+                            ? qsTr("No site answered in time. It may be your connection, or the sites are busy.")
+                            : qsTr("No site has subtitles in %1 for this video.").arg(panel.subtitles.languagesText)
+                }
+                SmallButton {
+                    visible: panel.subtitles.phase === "failed" || (sites.all.length > 0 && sites.silent === sites.all.length)
+                    text: qsTr("Try again")
+                    accent: true
+                    onClicked: panel.actions.trigger("subtitles.search")
                 }
             }
 
@@ -426,37 +588,9 @@ Rectangle {
                     }
                 }
 
-                Text {
-                    anchors.fill: parent
-                    anchors.margins: 16
-                    visible: results.count === 0
-                    wrapMode: Text.WordWrap
-                    color: Theme.textMuted
-                    font.pixelSize: Theme.smallFontSize
-                    text: {
-                        switch (panel.subtitles.phase) {
-                        case "searching": return qsTr("Searching…")
-                        case "failed": return qsTr("Search failed: %1").arg(panel.subtitles.error)
-                        case "finished": return qsTr("No subtitles found in these languages.")
-                        default: return ""
-                        }
-                    }
-                }
             }
 
             Item { visible: !panel.subtitles.available; Layout.fillHeight: true }
-
-            Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.line }
-            Text {
-                Layout.fillWidth: true
-                Layout.margins: 16
-                text: panel.subtitles.canSync
-                      ? qsTr("Delay: right click › Subtitles (Z / X). Out of sync? Right click › Subtitles › Sync with the audio.")
-                      : qsTr("Delay: right click › Subtitles (Z / X). Only subtitles loaded from a file can be synced with the audio, not the ones inside the video.")
-                wrapMode: Text.WordWrap
-                color: Theme.textMuted
-                font.pixelSize: Theme.smallFontSize
-            }
         }
     }
 }
