@@ -9,6 +9,7 @@
 #include <QKeyEvent>
 #include <QLoggingCategory>
 #include <QMouseEvent>
+#include <QPointingDevice>
 #include <QWheelEvent>
 
 #include <utility>
@@ -111,8 +112,24 @@ void InputController::cancelCapture()
     Q_EMIT captureCancelled();
 }
 
+namespace {
+
+// Mouse events Qt makes up from a touch screen: TouchGestures handles touch
+// (a double tap there seeks, it does not also play or pause).
+bool fromTouchScreen(const QEvent *event)
+{
+    if (event->type() != QEvent::MouseButtonPress && event->type() != QEvent::MouseButtonDblClick)
+        return false;
+    const auto *e = static_cast<const QMouseEvent *>(event);
+    return e->pointingDevice() && e->pointingDevice()->type() == QInputDevice::DeviceType::TouchScreen;
+}
+
+} // namespace
+
 bool InputController::eventFilter(QObject *watched, QEvent *event)
 {
+    if (fromTouchScreen(event))
+        return QObject::eventFilter(watched, event);
     if (m_capturing) {
         std::optional<InputChord> chord;
         switch (event->type()) {

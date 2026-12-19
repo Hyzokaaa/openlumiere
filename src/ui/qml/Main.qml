@@ -73,21 +73,28 @@ Window {
     readonly property bool pointerOverPanel: panelShown && pointer.hovered && pointerPos.x >= content.width - sidePanel.width
     property bool topShown: true
     property bool bottomShown: true
+    // A tap on a touch screen shows the bars for a while (no pointer hovers).
+    property bool touchShown: false
+    Timer {
+        id: touchTimer
+        interval: 4000
+        onTriggered: root.touchShown = false
+    }
 
     function updateBars() {
         const y = pointerPos.y
         const inTop = pointerActive && y <= titleBar.height + revealMargin
                       && (!pointerOverPanel || y <= edgeMargin || topShown)
-        topShown = empty || titleBar.busy || contextMenu.visible || inTop || resizeEdges.topHovered
+        topShown = empty || titleBar.busy || contextMenu.visible || inTop || resizeEdges.topHovered || touchShown
                    || (topShown && pointerOverPanel && panelBusy)
         const inBottom = pointerActive && y >= content.height - controlBar.height - revealMargin
                          && (!pointerOverPanel || y >= content.height - edgeMargin || bottomShown)
-        bottomShown = !shell.fullscreen || empty || controlBar.busy || contextMenu.visible || inBottom
+        bottomShown = !shell.fullscreen || empty || controlBar.busy || contextMenu.visible || inBottom || touchShown
                       || (bottomShown && pointerOverPanel && panelBusy)
     }
     readonly property var barInputs: [pointerActive, pointerPos, pointerOverPanel, panelBusy, titleBar.busy,
                                       controlBar.busy, contextMenu.visible, empty, shell.fullscreen, resizeEdges.topHovered,
-                                      content.height]
+                                      content.height, touchShown]
     onBarInputsChanged: updateBars()
     readonly property bool panelShown: panelOpen && (!shell.fullscreen || panelBusy || panelPeek
                                         || (pointerActive && pointerPos.x >= content.width - sidePanel.width - revealMargin))
@@ -199,6 +206,8 @@ Window {
             // Not under Options: its sliders and lists win.
             DragHandler {
                 target: null
+                // A finger slides through the video instead (TouchGestures).
+                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
                 enabled: !settingsDialog.visible
                 grabPermissions: PointerHandler.CanTakeOverFromHandlersOfDifferentType | PointerHandler.ApprovesTakeOverByAnything
                 onActiveChanged: if (active && !root.shell.fullscreen) root.startSystemMove()
@@ -206,7 +215,25 @@ Window {
 
             TapHandler {
                 acceptedButtons: Qt.RightButton
+                // Not a finger: a tap is not a right click (a long press is).
+                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
                 onTapped: contextMenu.popup()
+            }
+
+            TouchGestures {
+                objectName: "touchGestures"
+                anchors.fill: parent
+                duration: root.player.duration
+                position: root.player.position
+                onControlsToggled: {
+                    root.touchShown = !root.touchShown
+                    if (root.touchShown)
+                        touchTimer.restart()
+                }
+                onSeekBy: seconds => root.actions.trigger("playback.seek", seconds)
+                onPauseToggled: root.actions.trigger("playback.togglePause")
+                onSeekTo: seconds => root.actions.trigger("playback.seekTo", seconds)
+                onMenuRequested: at => contextMenu.popup(this, at.x, at.y)
             }
 
             // Nothing loaded: how to start.

@@ -28,6 +28,7 @@ qt_add_qml_module(ol_ui_qml
         PlayerMenu.qml
         SettingsDialog.qml
         FitText.qml
+        TouchGestures.qml
         KeymapPage.qml
         SubtitlePreview.qml
         KeyboardLayouts.js

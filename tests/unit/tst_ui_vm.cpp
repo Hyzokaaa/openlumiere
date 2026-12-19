@@ -13,6 +13,7 @@
 
 #include <QKeyEvent>
 #include <QMouseEvent>
+#include <QPointingDevice>
 #include <QKeySequence>
 #include <QSignalSpy>
 #include <QTest>
@@ -94,6 +95,28 @@ private Q_SLOTS:
         QKeyEvent space(QEvent::KeyPress, Qt::Key_Space, Qt::NoModifier);
         QVERIFY(input.eventFilter(&target, &space));
         QCOMPARE(toggled, 1);
+    }
+
+    void touchScreenClicksAreLeftToTouchGestures()
+    {
+        ActionRegistry registry;
+        int activated = 0;
+        QVERIFY(registry.add({QStringLiteral("playback.activate"), {}, [&](const QVariant &) { ++activated; }, {}}));
+        const Keymap keymap = Keymap::defaults();
+        InputController input(&keymap, &registry);
+        QObject target;
+
+        QPointingDevice finger(QStringLiteral("touch"), 7, QInputDevice::DeviceType::TouchScreen,
+                               QPointingDevice::PointerType::Finger, QInputDevice::Capability::Position, 10, 0);
+        QMouseEvent fromTouch(QEvent::MouseButtonDblClick, QPointF(10, 10), QPointF(10, 10), Qt::LeftButton,
+                              Qt::LeftButton, Qt::NoModifier, &finger);
+        QVERIFY(!input.eventFilter(&target, &fromTouch));
+        QCOMPARE(activated, 0);
+
+        QMouseEvent fromMouse(QEvent::MouseButtonDblClick, QPointF(10, 10), QPointF(10, 10), Qt::LeftButton,
+                              Qt::LeftButton, Qt::NoModifier);
+        QVERIFY(input.eventFilter(&target, &fromMouse));
+        QCOMPARE(activated, 1);
     }
 
     void filterTriggersBoundActionsOnly()
