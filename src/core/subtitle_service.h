@@ -29,7 +29,10 @@ class SubtitleService final : public QObject
 public:
     enum class Phase { Idle, Searching, Finished, Failed };
     // The whole search, whatever each provider does.
-    static constexpr int kDefaultDeadlineMs = 20000;
+    // A safety net for an engine that hangs: the engine limits each
+    // provider itself (kProviderTimeoutMs), but first it identifies the
+    // video, which can take a while (anime lookup tables on first use).
+    static constexpr int kDefaultDeadlineMs = 60000;
     static constexpr int kProviderTimeoutMs = 12000;
 
     SubtitleService(ISubtitleEngine *engine, IPlayerBackend *backend, SettingsStore *settings, Osd *osd,

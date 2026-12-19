@@ -192,7 +192,7 @@ int main(int argc, char **argv)
     // OpenLumière Experimental, first run: the regular app's settings and
     // history (before the history database is opened).
     if (ol::adoptRegularData(dataDir))
-        qCInfo(lcApp) << "started from the regular app's settings and history";
+        qCInfo(lcApp) << "started from the regular app's settings, history and subtitle cache";
 
     // Small file, read once before any window exists.
     ol::SettingsStore settings;

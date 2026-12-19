@@ -5,6 +5,7 @@
 
 #include <QCoreApplication>
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
 #include <QStandardPaths>
@@ -44,6 +45,16 @@ bool adoptRegularData(const QString &dataDir)
             QFile::copy(regular.filePath(file), QDir(dataDir).filePath(file));
     }
     QFile::remove(QDir(dataDir).filePath(QStringLiteral("history.sqlite-shm")));
+    // The subtitle engine's caches (anime lookup tables, a few MB): without
+    // them the first search waits for them to download.
+    const QString cache = QStringLiteral("subhunter/cache");
+    QDirIterator files(regular.filePath(cache), QDir::Files, QDirIterator::Subdirectories);
+    while (files.hasNext()) {
+        const QString from = files.next();
+        const QString to = QDir(dataDir).filePath(cache + QLatin1Char('/') + QDir(regular.filePath(cache)).relativeFilePath(from));
+        QDir().mkpath(QFileInfo(to).absolutePath());
+        QFile::copy(from, to);
+    }
     return QFile::copy(regular.filePath(QStringLiteral("settings.json")), QDir(dataDir).filePath(QStringLiteral("settings.json")));
 }
 
