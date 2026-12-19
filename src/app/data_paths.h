@@ -15,8 +15,8 @@ QString dataDirectory();
 bool isPortable();
 
 // OpenLumière Experimental (a separate Flatpak app) starts from the regular
-// app's settings: copies them into `dataDir` the first time, if it can read
-// them. Returns whether it did. Blocking, for start-up.
-bool adoptRegularSettings(const QString &dataDir);
+// app's settings and history: copies them into `dataDir` the first time, if
+// it can read them. Returns whether it did. Blocking, for start-up.
+bool adoptRegularData(const QString &dataDir);
 
 } // namespace ol

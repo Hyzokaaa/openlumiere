@@ -189,10 +189,10 @@ int main(int argc, char **argv)
     qCInfo(lcApp).noquote() << "OpenLumière" << QCoreApplication::applicationVersion() << "log:" << logFile
                             << (ol::isPortable() ? "(portable)" : "");
 
-    // OpenLumière Experimental, first run: the regular app's settings.
-    const bool adopted = ol::adoptRegularSettings(dataDir);
-    if (adopted)
-        qCInfo(lcApp) << "started from the regular app's settings";
+    // OpenLumière Experimental, first run: the regular app's settings and
+    // history (before the history database is opened).
+    if (ol::adoptRegularData(dataDir))
+        qCInfo(lcApp) << "started from the regular app's settings and history";
 
     // Small file, read once before any window exists.
     ol::SettingsStore settings;
