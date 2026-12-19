@@ -227,7 +227,7 @@ Popup {
                     Layout.leftMargin: 20
                     Layout.rightMargin: 16
                     Layout.topMargin: 12
-                    Text {
+                    FitText {
                         Layout.fillWidth: true
                         text: dialog.categoryTitle
                         color: Theme.text

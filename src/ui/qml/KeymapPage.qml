@@ -278,7 +278,7 @@ ColumnLayout {
                     anchors.leftMargin: 8
                     anchors.rightMargin: 4
                     spacing: 6
-                    Text {
+                    FitText {
                         Layout.fillWidth: true
                         text: row.modelData.title
                         color: Theme.text

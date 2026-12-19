@@ -69,7 +69,7 @@ private Q_SLOTS:
         QCOMPARE(tracks.count(), 1);
         const QVariantList audio = vm.audioTracks();
         QCOMPARE(audio.size(), 2);
-        QCOMPARE(audio[0].toMap().value(QStringLiteral("label")).toString(), QStringLiteral("Commentary · English"));
+        QCOMPARE(audio[0].toMap().value(QStringLiteral("label")).toString(), QStringLiteral("English · Commentary"));
         QCOMPARE(audio[1].toMap().value(QStringLiteral("shortName")).toString(), QStringLiteral("JA"));
         QCOMPARE(vm.audioShortName(), QStringLiteral("JA"));
         QVERIFY(!vm.subtitleSelected());

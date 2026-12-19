@@ -28,6 +28,9 @@ MenuItem {
     enabled: !bound || (revision >= 0 && actions.isEnabled(actionId))
     implicitHeight: 32
     onTriggered: if (bound) actions.trigger(actionId, arg)
+    ToolTip.visible: hovered && labelText.truncated
+    ToolTip.text: text
+    ToolTip.delay: 500
 
     background: Rectangle {
         radius: 6
@@ -66,7 +69,9 @@ MenuItem {
             anchors.rightMargin: 12
             anchors.verticalCenter: parent.verticalCenter
             text: item.text
-            elide: Text.ElideRight // long file names in "Open recent"
+            // Long file names and track titles: their ends tell them apart
+            // ("…E01.mkv", "…E02.mkv"); pointing at one shows it all.
+            elide: Text.ElideMiddle
             color: item.enabled ? Theme.text : Theme.textMuted
             font.pixelSize: Theme.fontSize
         }

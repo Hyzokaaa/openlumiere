@@ -72,14 +72,16 @@ TrackList tracksOfType(const TrackList &tracks, TrackType type)
 
 QString trackLabel(const Track &track)
 {
+    // The language first: titles are often the same long text on every
+    // track ("Downloaded from…"), and get cut short in menus.
     QStringList parts;
-    if (!track.title.isEmpty())
-        parts << track.title;
     const QLocale::Language language = languageOf(track);
     if (language != QLocale::AnyLanguage)
         parts << languageName(language);
     else if (!track.language.isEmpty())
         parts << track.language;
+    if (!track.title.isEmpty() && !parts.contains(track.title, Qt::CaseInsensitive))
+        parts << track.title;
     if (parts.isEmpty())
         parts << QStringLiteral("#%1").arg(track.id);
     return parts.join(QStringLiteral(" · "));

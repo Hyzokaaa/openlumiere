@@ -93,7 +93,7 @@ Item {
             Layout.leftMargin: 16
             Layout.rightMargin: 12
 
-            Text {
+            FitText {
                 id: titleText
                 anchors { left: parent.left; verticalCenter: parent.verticalCenter }
                 width: Math.min(implicitWidth, parent.width - (positionText.visible ? positionText.implicitWidth + 10 : 0))

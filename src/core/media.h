@@ -49,7 +49,7 @@ using TrackList = QList<Track>;
 // Tracks of one type, sorted by id.
 TrackList tracksOfType(const TrackList &tracks, TrackType type);
 
-// "Japanese", "Commentary · English", "#3": for menus and the OSD.
+// "Japanese", "English · Commentary", "#3": for menus and the OSD.
 QString trackLabel(const Track &track);
 // Two-letter language code in upper case ("JA"), or empty if unknown.
 QString trackShortName(const Track &track);

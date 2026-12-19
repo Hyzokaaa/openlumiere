@@ -140,7 +140,7 @@ Rectangle {
                 spacing: 2
                 visible: panel.playlist.count > 0
                 SectionTitle { text: qsTr("Same folder") }
-                Text {
+                FitText {
                     Layout.fillWidth: true
                     text: panel.playlist.folderName + " · "
                           + (panel.playlist.count === 1 ? qsTr("1 file") : qsTr("%1 files").arg(panel.playlist.count))
@@ -209,7 +209,7 @@ Rectangle {
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 2
-                            Text {
+                            FitText {
                                 Layout.fillWidth: true
                                 text: entry.modelData.name
                                 elide: Text.ElideMiddle
@@ -285,7 +285,7 @@ Rectangle {
                         anchors.rightMargin: 16
                         spacing: 12
                         SvgIcon { path: Icons.check; size: 16; color: Theme.accent; opacity: trackRow.current ? 1 : 0 }
-                        Text {
+                        FitText {
                             Layout.fillWidth: true
                             text: trackRow.modelData.label
                             elide: Text.ElideRight
@@ -390,7 +390,7 @@ Rectangle {
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 2
-                            Text {
+                            FitText {
                                 Layout.fillWidth: true
                                 text: resultRow.modelData.name
                                 elide: Text.ElideMiddle
@@ -398,7 +398,7 @@ Rectangle {
                                 font.pixelSize: Theme.fontSize
                                 font.weight: resultRow.current ? Font.DemiBold : Font.Normal
                             }
-                            Text {
+                            FitText {
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
                                 color: Theme.textMuted
