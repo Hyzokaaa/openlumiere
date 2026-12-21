@@ -437,7 +437,9 @@ jobs:
           test -s notes.md || { echo "no CHANGELOG.md section for $version"; exit 1; }
           flags=()
           [[ "$version" == *-* ]] && flags+=(--prerelease)
-          gh release create "$GITHUB_REF_NAME" assets/* --repo "$GITHUB_REPOSITORY" \
+          # A draft until the Flatpak repository has it too (job "announce"):
+          # the apps ignore drafts, so none offers what it cannot install yet.
+          gh release create "$GITHUB_REF_NAME" assets/* --repo "$GITHUB_REPOSITORY" --draft \
             --title "OpenLumière $version" --notes-file notes.md "${flags[@]}"
 
   # Every build of main, once Linux and Windows pass: first the Flatpak
@@ -506,3 +508,15 @@ jobs:
       actions: read # the last published site, to start from
     uses: ./.github/workflows/pages.yml
     secrets: inherit
+
+  # The release goes public once its Flatpak is on the website.
+  announce:
+    needs: pages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false
