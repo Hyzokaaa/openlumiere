@@ -1,5 +1,39 @@
 # Changelog
 
+## [0.1.0-beta.5] - 2026-12-21
+
+### English
+#### New
+- Preview the moment under the pointer on the progress bar
+- Adjust the picture from the menu — aspect ratio, zoom, fill the screen, rotate, brightness, contrast and saturation
+- Audio delay — bring the sound forward or back when it doesn't match the picture
+- Touch screens — tap to show the controls, double-tap left or right to skip 10 s and in the middle to pause, slide sideways to move through the video, long-press for the menu
+- Names cut short show in full when you point at them
+- A new subtitles panel that says what is going on — which sites were asked, which answered and how many subtitles each found, with the delay and sync right next to your subtitle
+- Leave a subtitle site out with a tap — its results disappear and it isn't asked again until you turn it back on
+- Failed subtitle downloads say why and what to do — for example, when a site has reached its download limit for today
+- Linux: the experimental version is an app of its own, installed from Options › Updates and kept apart from the regular one; the first time, it brings your history along
+
+#### Fixed
+- Subtitle search waits for every site — slow ones, like the anime site AnimeTosho, no longer come back empty
+- The chosen subtitle height stays put when the window or the control bar changes size
+
+### Español
+#### Nuevo
+- Vista previa del momento bajo el puntero en la barra de progreso
+- Ajusta la imagen desde el menú: relación de aspecto, zoom, llenar la pantalla, girar, brillo, contraste y saturación
+- Retraso del audio: adelanta o atrasa el sonido cuando no va con la imagen
+- Pantallas táctiles: toca para mostrar los controles; toca dos veces a la izquierda o a la derecha para saltar 10 s, o en el centro para pausar; desliza de lado para moverte por el vídeo y mantén pulsado para abrir el menú
+- Los nombres cortados se ven enteros al pasar el puntero por encima
+- Un panel de subtítulos nuevo que dice qué está pasando: a qué sitios se preguntó, cuáles respondieron y cuántos subtítulos encontró cada uno, con el retraso y la sincronización junto a tu subtítulo
+- Deja fuera un sitio de subtítulos con un toque: sus resultados desaparecen y no se le vuelve a preguntar hasta que lo actives
+- Las descargas de subtítulos que fallan dicen por qué y qué hacer; por ejemplo, cuando un sitio ha llegado a su límite de descargas de hoy
+- Linux: la versión experimental es una app aparte, que se instala desde Opciones › Actualizaciones y no toca la normal; la primera vez trae tu historial
+
+#### Corregido
+- La búsqueda de subtítulos espera a todos los sitios: los lentos, como el de anime AnimeTosho, ya no vuelven vacíos
+- La altura elegida para los subtítulos se mantiene cuando cambia el tamaño de la ventana o de la barra de controles
+
 ## [0.1.0-beta.4] - 2026-12-18
 
 ### English
