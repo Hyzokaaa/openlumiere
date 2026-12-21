@@ -27,11 +27,11 @@ env:
   QT_VERSION: '6.10.*'
   # SubHunter engine shipped in the packages (GPL, separate process). Pinned
   # release and checksums; the Flatpak manifest pins the same version.
-  ENGINE_URL: https://github.com/Hyzokaaa/SubHunter/releases/download/engine-v1.7.2
-  ENGINE_ZIP_WINDOWS: subhunter-engine-1.7.2-windows-x86_64.zip
-  ENGINE_SHA256_WINDOWS: 4da212fd330cff6a38eeb1d0928903ef7076855ff799752daa897128c1b64f23
-  ENGINE_ZIP_MACOS: subhunter-engine-1.7.2-macos-arm64.zip
-  ENGINE_SHA256_MACOS: ebff775a43ca8f00971edf0fece64baffd6d0ddb622f026c5c742f457e9581c4
+  ENGINE_URL: https://github.com/Hyzokaaa/SubHunter/releases/download/engine-v1.7.3
+  ENGINE_ZIP_WINDOWS: subhunter-engine-1.7.3-windows-x86_64.zip
+  ENGINE_SHA256_WINDOWS: c94a63f123d82883c0ff23302610c046a76873c3dd26d7fca920cd85e7f3799e
+  ENGINE_ZIP_MACOS: subhunter-engine-1.7.3-macos-arm64.zip
+  ENGINE_SHA256_MACOS: 4b207bff24b18350d8717d8eb901ca6360e13278bea0aeebd2801cd9b9584104
 
 jobs:
   architecture:

@@ -97,8 +97,8 @@ modules:
       - cp -a . /app/bin/subhunter-engine/
     sources:
       - type: archive
-        url: https://github.com/Hyzokaaa/SubHunter/releases/download/engine-v1.7.2/subhunter-engine-1.7.2-linux-x86_64.zip
-        sha256: a208ba076e98822009c78e4b14789c33fed496e24bcb20f182075987f5e49e51
+        url: https://github.com/Hyzokaaa/SubHunter/releases/download/engine-v1.7.3/subhunter-engine-1.7.3-linux-x86_64.zip
+        sha256: bb0e47a178f32975b47c1e4b961d574ed8d266577c9d2ceb80a71af98b35dd55
         strip-components: 1
 
   - name: openlumiere
