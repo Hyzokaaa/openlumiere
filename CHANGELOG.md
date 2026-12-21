@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.0-beta.6] - 2026-12-21
+
+### English
+#### Fixed
+- Linux: installing the experimental version works on every system — Options › Updates shows a command to copy into a terminal, besides opening the software centre
+- Updating right after a new version comes out no longer fails — if it isn't ready to install yet, OpenLumière waits and installs it by itself a few minutes later
+- Linux: OpenLumière Experimental only offers experimental versions
+
+### Español
+#### Corregido
+- Linux: instalar la versión experimental funciona en cualquier sistema; Opciones › Actualizaciones muestra un comando para copiar en una terminal, además de abrir el centro de software
+- Actualizar justo cuando sale una versión nueva ya no falla: si aún no está lista para instalarse, OpenLumière espera y la instala solo unos minutos después
+- Linux: OpenLumière Experimental solo ofrece versiones experimentales
+
 ## [0.1.0-beta.5] - 2026-12-21
 
 ### English
