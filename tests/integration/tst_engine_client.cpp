@@ -149,6 +149,18 @@ private Q_SLOTS:
         QCOMPARE(done[0][1].value<SyncOutcome>(), SyncOutcome::Failed);
     }
 
+    void crashMidSearchEndsIt()
+    {
+        qputenv("FAKE_ENGINE_MODE", "crash-mid-search");
+        EngineClient client(fakeEngine());
+        QSignalSpy done(&client, &ISubtitleEngine::searchFinished);
+        const auto id = await(client.startSearch({QStringLiteral("/v.mkv"), {}, 8000, {}}));
+        QVERIFY(id);
+        QTRY_COMPARE(done.count(), 1);
+        QCOMPARE(done[0][0].toString(), *id);
+        QVERIFY(!done[0][2].toString().isEmpty()); // why
+    }
+
     void missingProgramFailsCleanly()
     {
         EngineClient client(EngineCommand{QStringLiteral("/nonexistent/subhunter-engine"), {}});

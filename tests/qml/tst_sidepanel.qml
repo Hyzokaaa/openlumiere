@@ -82,6 +82,19 @@ Item {
             tryVerify(() => testSubtitles.results[0].loaded)
         }
 
+        // The shown one: a list that changes leaves old items around a moment.
+        function visibleChild(item, name) {
+            for (let i = 0; i < item.children.length; ++i) {
+                const c = item.children[i]
+                if (c.objectName === name && c.visible)
+                    return c
+                const found = visibleChild(c, name)
+                if (found)
+                    return found
+            }
+            return null
+        }
+
         function test_subtitleTabSaysWhatHappened() {
             testActions.trigger("view.toggleSubtitlePanel")
             // Files are named by language, embedded tracks say where they are.
@@ -101,6 +114,18 @@ Item {
             fixture.endSearch()
             tryCompare(findChild(panel, "resultsView"), "count", 2)
             compare(findChild(panel, "searchSummary").text, "2 subtitles · from 2 sites · 1 did not answer")
+
+            // A site with results is a filter: tap it out, and back.
+            tryVerify(() => visibleChild(panel, "filter_opensubtitlescom") !== null)
+            waitForRendering(panel)
+            mouseClick(visibleChild(panel, "filter_opensubtitlescom"))
+            tryCompare(findChild(panel, "resultsView"), "count", 1)
+            compare(testSettings.value("subtitles.excludedProviders"), "opensubtitlescom")
+            tryVerify(() => visibleChild(panel, "filter_opensubtitlescom") !== null)
+            waitForRendering(panel)
+            mouseClick(visibleChild(panel, "filter_opensubtitlescom"))
+            tryCompare(findChild(panel, "resultsView"), "count", 2)
+            compare(testSettings.value("subtitles.excludedProviders"), "")
 
             // Nobody answered: say so, and offer to try again.
             testActions.trigger("subtitles.search")

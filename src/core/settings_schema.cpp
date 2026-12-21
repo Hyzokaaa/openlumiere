@@ -340,6 +340,17 @@ const SettingsSchema &SettingsSchema::standard()
             .hidden = true,
         },
         {
+            // Subtitle sites left out of searches (tapped off in the panel),
+            // comma separated engine ids.
+            .key = settings::kExcludedProviders,
+            .type = QMetaType::fromType<QString>(),
+            .defaultValue = QString(),
+            .category = QStringLiteral("subtitles"),
+            .title = QStringLiteral("Sites left out"),
+            .hidden = true,
+            .resettable = true,
+        },
+        {
             // A version the user chose not to hear about again.
             .key = settings::kSkippedUpdate,
             .type = QMetaType::fromType<QString>(),

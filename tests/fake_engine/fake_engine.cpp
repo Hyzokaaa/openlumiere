@@ -9,6 +9,7 @@
 //   silent-ping      stops answering after initialize (heartbeat test)
 //   no-sync          capabilities.sync = false
 //   crash-on-sync    accepts sync.start, then exits with code 3
+//   crash-mid-search accepts search.start, then exits with code 3
 
 #include <QByteArray>
 #include <QDir>
@@ -93,6 +94,8 @@ int main()
                 return 3;
             const QString sid = QStringLiteral("s%1").arg(++searches);
             reply(id, QJsonObject{{QStringLiteral("searchId"), sid}});
+            if (mode == "crash-mid-search")
+                return 3;
             const auto status = [&](const char *provider, const char *state, int count = -1) {
                 QJsonObject p{{QStringLiteral("searchId"), sid}, {QStringLiteral("provider"), QLatin1String(provider)},
                               {QStringLiteral("state"), QLatin1String(state)}};

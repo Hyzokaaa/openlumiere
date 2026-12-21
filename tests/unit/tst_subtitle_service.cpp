@@ -6,6 +6,7 @@
 #include "fake_subtitle_engine.h"
 #include "osd.h"
 #include "player_state.h"
+#include "settings_schema.h"
 #include "settings_store.h"
 #include "subtitle_service.h"
 
@@ -55,7 +56,7 @@ private Q_SLOTS:
         m_settings = std::make_unique<SettingsStore>();
         m_osd = std::make_unique<Osd>();
         m_service = std::make_unique<SubtitleService>(m_engine.get(), m_backend.get(), m_settings.get(), m_osd.get(),
-                                                      QStringLiteral("/cache/subtitles"), 300);
+                                                      QStringLiteral("/cache/subtitles"));
         m_registry = std::make_unique<ActionRegistry>();
         QVERIFY(m_service->registerInto(*m_registry));
         m_backend->load(MediaSource{QStringLiteral("/videos/Show S01E01.mkv")});
@@ -125,17 +126,30 @@ private Q_SLOTS:
         QCOMPARE(m_service->providers().size(), 1);
     }
 
-    void deadlineEndsTheSearchAndMarksStragglers()
+    void searchLastsUntilTheEngineEndsIt()
+    {
+        // No limit of our own: the engine gives each site its time.
+        startSearch();
+        QCOMPARE(m_engine->lastRequest().providerTimeoutMs, SubtitleService::kProviderTimeoutMs);
+        m_engine->emitStatus(QStringLiteral("slow"), ProviderState::Searching);
+        m_engine->emitStatus(QStringLiteral("fast"), ProviderState::Done, 0);
+        QTest::qWait(400);
+        QCOMPARE(m_service->phase(), SubtitleService::Phase::Searching);
+        m_engine->emitResults({fakeResult(QStringLiteral("s1:9"), QStringLiteral("slow"), 100)});
+        m_engine->emitStatus(QStringLiteral("slow"), ProviderState::Done, 1);
+        m_engine->emitDone();
+        QCOMPARE(m_service->phase(), SubtitleService::Phase::Finished);
+        QCOMPARE(m_service->results().size(), 1);
+    }
+
+    void engineDyingEndsTheSearch()
     {
         startSearch();
-        m_engine->emitStatus(QStringLiteral("dead"), ProviderState::Searching);
-        m_engine->emitStatus(QStringLiteral("fast"), ProviderState::Done, 0);
-        QTRY_COMPARE(m_service->phase(), SubtitleService::Phase::Finished);
-        QCOMPARE(status(QStringLiteral("dead")).state, ProviderState::Timeout);
-        QVERIFY(m_engine->cancelled().contains(m_engine->lastSearchId()));
-        // Late events are ignored.
-        m_engine->emitResults({fakeResult(QStringLiteral("s1:9"), QStringLiteral("dead"), 100)});
-        QVERIFY(m_service->results().isEmpty());
+        m_engine->emitStatus(QStringLiteral("slow"), ProviderState::Searching);
+        m_engine->emitDone(false, QStringLiteral("the subtitle engine crashed"));
+        QCOMPARE(m_service->phase(), SubtitleService::Phase::Failed);
+        QCOMPARE(status(QStringLiteral("slow")).state, ProviderState::Failed);
+        QCOMPARE(status(QStringLiteral("slow")).error, QStringLiteral("the subtitle engine crashed"));
     }
 
     void cancelStopsTheSearch()
@@ -183,7 +197,7 @@ private Q_SLOTS:
         QSignalSpy osd(m_osd.get(), &Osd::message);
         QVERIFY(trigger("subtitles.use", QStringLiteral("s1:1")));
         m_engine->finishDownload(fail(Error::Code::Engine, QStringLiteral("download limit reached")));
-        QTRY_COMPARE(lastOsd(osd), QStringLiteral("Download failed: download limit reached"));
+        QTRY_COMPARE(lastOsd(osd), QStringLiteral("os has reached its download limit for today. Try a result from another site."));
         QVERIFY(m_service->loadedResultId().isEmpty());
     }
 
@@ -197,6 +211,42 @@ private Q_SLOTS:
         m_engine->finishDownload(DownloadedSubtitle{QStringLiteral("/cache/x.srt"), {}, {}});
         QTRY_VERIFY(m_service->busyResultId().isEmpty());
         QCOMPARE(int(m_backend->state()->tracks().size()), before);
+    }
+
+    void sitesCanBeLeftOut()
+    {
+        startSearch();
+        QVERIFY(m_engine->lastRequest().providers.isEmpty()); // all of them
+        m_engine->emitStatus(QStringLiteral("os"), ProviderState::Searching);
+        m_engine->emitStatus(QStringLiteral("yify"), ProviderState::Searching);
+        m_engine->emitResults({fakeResult(QStringLiteral("s1:1"), QStringLiteral("os"), 90),
+                               fakeResult(QStringLiteral("s1:2"), QStringLiteral("yify"), 80)});
+        m_engine->emitDone();
+        QCOMPARE(m_service->results().size(), 2);
+
+        // Out: its results go, and it is not asked next time.
+        QVERIFY(trigger("subtitles.toggleProvider", QStringLiteral("os")));
+        QCOMPARE(m_service->results().size(), 1);
+        QCOMPARE(m_service->results().first().provider, QStringLiteral("yify"));
+        QCOMPARE(m_settings->stringValue(settings::kExcludedProviders), QStringLiteral("os"));
+        startSearch();
+        QCOMPARE(m_engine->lastRequest().providers, QStringList{QStringLiteral("yify")});
+
+        // Back in.
+        QVERIFY(trigger("subtitles.toggleProvider", QStringLiteral("os")));
+        QVERIFY(m_service->excludedProviders().isEmpty());
+    }
+
+    void downloadErrorsSaySomethingUseful()
+    {
+        QSignalSpy osd(m_osd.get(), &Osd::message);
+        startSearch();
+        m_engine->emitResults({fakeResult(QStringLiteral("s1:1"), QStringLiteral("opensubtitlescom"), 90)});
+        QVERIFY(trigger("subtitles.use", QStringLiteral("s1:1")));
+        m_engine->finishDownload(fail(Error::Code::Engine,
+                                      QStringLiteral("opensubtitlescom: daily download limit reached (anonymous)")));
+        QTRY_COMPARE(lastOsd(osd),
+                     QStringLiteral("OpenSubtitles.com has reached its download limit for today. Try a result from another site."));
     }
 
     void newFileClearsTheSearch()

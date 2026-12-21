@@ -1221,6 +1221,10 @@
       <translation>Dejar de buscar</translation>
     </message>
     <message>
+      <source>Leave a site out</source>
+      <translation>Excluir un sitio</translation>
+    </message>
+    <message>
       <source>Use subtitle</source>
       <translation>Usar subtítulo</translation>
     </message>
@@ -1237,12 +1241,20 @@
       <translation>La búsqueda en línea necesita un archivo local</translation>
     </message>
     <message>
+      <source>Every site is left out of the search: turn one back on</source>
+      <translation>Todos los sitios están excluidos de la búsqueda: vuelve a activar alguno</translation>
+    </message>
+    <message>
       <source>No subtitles found</source>
       <translation>No se encontraron subtítulos</translation>
     </message>
     <message>
-      <source>Download failed: %1</source>
-      <translation>Falló la descarga: %1</translation>
+      <source>%1 has reached its download limit for today. Try a result from another site.</source>
+      <translation>%1 ha llegado a su límite de descargas de hoy. Prueba un resultado de otro sitio.</translation>
+    </message>
+    <message>
+      <source>Could not download it from %1. Try another result.</source>
+      <translation>No se pudo descargar de %1. Prueba otro resultado.</translation>
     </message>
     <message>
       <source>Subtitles: %1</source>
@@ -1741,6 +1753,34 @@
   <context>
     <name>SidePanel</name>
     <message>
+      <source>Left out. Tap to search it again.</source>
+      <translation>Excluido. Tócalo para volver a buscar en él.</translation>
+    </message>
+    <message>
+      <source>Tap to leave it out of results and searches.</source>
+      <translation>Tócalo para quitarlo de los resultados y de las búsquedas.</translation>
+    </message>
+    <message>
+      <source>left out</source>
+      <translation>excluido</translation>
+    </message>
+    <message>
+      <source>searching…</source>
+      <translation>buscando…</translation>
+    </message>
+    <message>
+      <source>failed</source>
+      <translation>falló</translation>
+    </message>
+    <message>
+      <source>no answer</source>
+      <translation>sin respuesta</translation>
+    </message>
+    <message>
+      <source>stopped</source>
+      <translation>detenido</translation>
+    </message>
+    <message>
       <source>Playlist</source>
       <translation>Lista</translation>
     </message>
@@ -1879,22 +1919,6 @@
     <message>
       <source>Details</source>
       <translation>Detalles</translation>
-    </message>
-    <message>
-      <source>searching…</source>
-      <translation>buscando…</translation>
-    </message>
-    <message>
-      <source>failed</source>
-      <translation>falló</translation>
-    </message>
-    <message>
-      <source>no answer</source>
-      <translation>sin respuesta</translation>
-    </message>
-    <message>
-      <source>stopped</source>
-      <translation>detenido</translation>
     </message>
     <message>
       <source>The search failed: %1</source>

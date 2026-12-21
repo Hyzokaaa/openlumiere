@@ -36,6 +36,7 @@ qt_add_library(ol_core STATIC
     i_subtitle_engine.h
     subtitle_service.h subtitle_service.cpp
     subtitle_style.h subtitle_style.cpp
+    subtitle_providers.h subtitle_providers.cpp
     i_thumbnailer.h
     thumbnail_service.h thumbnail_service.cpp
     picture_settings.h

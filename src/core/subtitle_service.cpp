@@ -9,15 +9,19 @@
 #include "osd.h"
 #include "player_state.h"
 #include "settings_store.h"
+#include "subtitle_providers.h"
 
 #include <QCoreApplication>
 #include <QDir>
 #include <QFileInfo>
 #include <QLocale>
+#include <QLoggingCategory>
 #include <QUrl>
 
 #include <algorithm>
 #include <utility>
+
+Q_LOGGING_CATEGORY(lcSubtitles, "ol.subtitles")
 
 namespace ol {
 
@@ -34,7 +38,7 @@ QString iso639_3(const QString &code)
 } // namespace
 
 SubtitleService::SubtitleService(ISubtitleEngine *engine, IPlayerBackend *backend, SettingsStore *settings,
-                                 Osd *osd, QString downloadDirectory, int deadlineMs, QObject *parent)
+                                 Osd *osd, QString downloadDirectory, QObject *parent)
     : QObject(parent)
     , m_engine(engine)
     , m_backend(backend)
@@ -42,16 +46,6 @@ SubtitleService::SubtitleService(ISubtitleEngine *engine, IPlayerBackend *backen
     , m_osd(osd)
     , m_downloadDirectory(std::move(downloadDirectory))
 {
-    m_deadline.setSingleShot(true);
-    m_deadline.setInterval(deadlineMs);
-    connect(&m_deadline, &QTimer::timeout, this, [this] {
-        if (!m_searchId.isEmpty())
-            m_engine->cancelSearch(m_searchId);
-        for (ProviderStatus &p : m_providers)
-            if (p.state == ProviderState::Searching)
-                p.state = ProviderState::Timeout;
-        finish(Phase::Finished);
-    });
 
     connect(engine, &ISubtitleEngine::providerStatusChanged, this,
             [this](const QString &id, const ProviderStatus &status) {
@@ -87,6 +81,19 @@ Result<void> SubtitleService::registerInto(ActionRegistry &registry)
          [this, local] { return local() && m_engine->isAvailable(); }},
         {QStringLiteral("subtitles.cancelSearch"), QStringLiteral(QT_TR_NOOP("Stop searching")), [this](const QVariant &) { cancel(); },
          [this] { return m_phase == Phase::Searching; }},
+        // A site in or out of searches and results ("argument: its id").
+        {QStringLiteral("subtitles.toggleProvider"), QStringLiteral(QT_TR_NOOP("Leave a site out")),
+         [this](const QVariant &arg) {
+             const QString id = arg.toString();
+             if (id.isEmpty())
+                 return;
+             QStringList out = excludedProviders();
+             if (!out.removeAll(id))
+                 out << id;
+             (void)m_settings->set(settings::kExcludedProviders, out.join(QLatin1Char(',')));
+             Q_EMIT changed();
+         },
+         {}},
         {QStringLiteral("subtitles.use"), QStringLiteral(QT_TR_NOOP("Use subtitle")),
          [this](const QVariant &arg) { use(arg.toString()); },
          [this] { return !m_results.isEmpty() && m_busyResultId.isEmpty(); }},
@@ -134,6 +141,17 @@ void SubtitleService::search()
         m_osd->show(tr("Online search needs a local file"));
         return;
     }
+    SearchRequest request{video, searchLanguages(), kProviderTimeoutMs, {}};
+    // The sites left out are not asked, once we know which there are.
+    if (const QStringList out = excludedProviders(); !out.isEmpty() && !m_knownProviders.isEmpty()) {
+        for (const QString &p : std::as_const(m_knownProviders))
+            if (!out.contains(p))
+                request.providers << p;
+        if (request.providers.isEmpty()) {
+            m_osd->show(tr("Every site is left out of the search: turn one back on"));
+            return;
+        }
+    }
     if (m_phase == Phase::Searching && !m_searchId.isEmpty())
         m_engine->cancelSearch(m_searchId);
 
@@ -147,10 +165,9 @@ void SubtitleService::search()
     m_earlyFinished.clear();
     m_starting = true;
     m_phase = Phase::Searching;
-    m_deadline.start();
     Q_EMIT changed();
 
-    SearchRequest request{video, searchLanguages(), kProviderTimeoutMs};
+
     m_engine->startSearch(request).then(this, [this, generation](const Result<QString> &id) {
         if (generation != m_generation) {
             if (id)
@@ -195,8 +212,27 @@ bool SubtitleService::accepts(const QString &searchId)
     return !searchId.isEmpty() && searchId == m_searchId && m_phase == Phase::Searching;
 }
 
+QStringList SubtitleService::excludedProviders() const
+{
+    return m_settings->stringValue(settings::kExcludedProviders).split(QLatin1Char(','), Qt::SkipEmptyParts);
+}
+
+QList<SubtitleResult> SubtitleService::results() const
+{
+    const QStringList out = excludedProviders();
+    if (out.isEmpty())
+        return m_results;
+    QList<SubtitleResult> kept;
+    for (const SubtitleResult &r : m_results)
+        if (!out.contains(r.provider))
+            kept << r;
+    return kept;
+}
+
 void SubtitleService::applyStatus(const ProviderStatus &status)
 {
+    if (!m_knownProviders.contains(status.provider))
+        m_knownProviders << status.provider;
     const auto it = std::ranges::find(m_providers, status.provider, &ProviderStatus::provider);
     if (it == m_providers.end())
         m_providers.append(status);
@@ -224,6 +260,13 @@ void SubtitleService::onSearchFinished(const QString &searchId, bool cancelled, 
     }
     if (!accepts(searchId))
         return;
+    // Ended by an error (the engine died): sites still at it failed with it.
+    if (!error.isEmpty())
+        for (ProviderStatus &p : m_providers)
+            if (p.state == ProviderState::Searching) {
+                p.state = ProviderState::Failed;
+                p.error = error;
+            }
     if (!error.isEmpty() && m_results.isEmpty()) {
         m_error = error;
         finish(Phase::Failed);
@@ -234,10 +277,9 @@ void SubtitleService::onSearchFinished(const QString &searchId, bool cancelled, 
 
 void SubtitleService::finish(Phase phase)
 {
-    m_deadline.stop();
     m_starting = false;
     m_phase = phase;
-    if (phase == Phase::Finished && m_results.isEmpty())
+    if (phase == Phase::Finished && results().isEmpty())
         m_osd->show(tr("No subtitles found"));
     Q_EMIT changed();
 }
@@ -248,19 +290,26 @@ void SubtitleService::use(const QString &resultId)
     if (it == m_results.end() || !m_busyResultId.isEmpty())
         return;
     const QString name = it->name;
+    const QString provider = it->provider;
     const QString video = m_backend->state()->mediaLocation();
     m_busyResultId = resultId;
     Q_EMIT changed();
 
     m_engine->download(resultId, m_downloadDirectory, video)
-        .then(this, [this, video, resultId, name](const Result<DownloadedSubtitle> &r) {
+        .then(this, [this, video, resultId, name, provider](const Result<DownloadedSubtitle> &r) {
             m_busyResultId.clear();
             if (m_backend->state()->mediaLocation() != video) {
                 Q_EMIT changed(); // another file now: do not load it there
                 return;
             }
             if (!r) {
-                m_osd->show(tr("Download failed: %1").arg(r.error().message));
+                // In words, briefly: the engine's message is for the log.
+                const QString site = providerDisplayName(provider);
+                const QString why = r.error().message;
+                qCWarning(lcSubtitles).noquote() << "download failed:" << why;
+                m_osd->show(why.contains(QLatin1String("limit"), Qt::CaseInsensitive)
+                                ? tr("%1 has reached its download limit for today. Try a result from another site.").arg(site)
+                                : tr("Could not download it from %1. Try another result.").arg(site));
                 Q_EMIT changed();
                 return;
             }
@@ -339,7 +388,6 @@ void SubtitleService::reset()
     if (m_phase == Phase::Searching && !m_searchId.isEmpty())
         m_engine->cancelSearch(m_searchId);
     ++m_generation;
-    m_deadline.stop();
     m_phase = Phase::Idle;
     m_starting = false;
     m_searchId.clear();

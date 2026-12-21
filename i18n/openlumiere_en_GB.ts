@@ -1221,6 +1221,10 @@
       <translation>Stop searching</translation>
     </message>
     <message>
+      <source>Leave a site out</source>
+      <translation>Leave a site out</translation>
+    </message>
+    <message>
       <source>Use subtitle</source>
       <translation>Use subtitle</translation>
     </message>
@@ -1237,12 +1241,20 @@
       <translation>Online search needs a local file</translation>
     </message>
     <message>
+      <source>Every site is left out of the search: turn one back on</source>
+      <translation>Every site is left out of the search: turn one back on</translation>
+    </message>
+    <message>
       <source>No subtitles found</source>
       <translation>No subtitles found</translation>
     </message>
     <message>
-      <source>Download failed: %1</source>
-      <translation>Download failed: %1</translation>
+      <source>%1 has reached its download limit for today. Try a result from another site.</source>
+      <translation>%1 has reached its download limit for today. Try a result from another site.</translation>
+    </message>
+    <message>
+      <source>Could not download it from %1. Try another result.</source>
+      <translation>Could not download it from %1. Try another result.</translation>
     </message>
     <message>
       <source>Subtitles: %1</source>
@@ -1741,6 +1753,34 @@
   <context>
     <name>SidePanel</name>
     <message>
+      <source>Left out. Tap to search it again.</source>
+      <translation>Left out. Tap to search it again.</translation>
+    </message>
+    <message>
+      <source>Tap to leave it out of results and searches.</source>
+      <translation>Tap to leave it out of results and searches.</translation>
+    </message>
+    <message>
+      <source>left out</source>
+      <translation>left out</translation>
+    </message>
+    <message>
+      <source>searching…</source>
+      <translation>searching…</translation>
+    </message>
+    <message>
+      <source>failed</source>
+      <translation>failed</translation>
+    </message>
+    <message>
+      <source>no answer</source>
+      <translation>no answer</translation>
+    </message>
+    <message>
+      <source>stopped</source>
+      <translation>stopped</translation>
+    </message>
+    <message>
       <source>Playlist</source>
       <translation>Playlist</translation>
     </message>
@@ -1879,22 +1919,6 @@
     <message>
       <source>Details</source>
       <translation>Details</translation>
-    </message>
-    <message>
-      <source>searching…</source>
-      <translation>searching…</translation>
-    </message>
-    <message>
-      <source>failed</source>
-      <translation>failed</translation>
-    </message>
-    <message>
-      <source>no answer</source>
-      <translation>no answer</translation>
-    </message>
-    <message>
-      <source>stopped</source>
-      <translation>stopped</translation>
     </message>
     <message>
       <source>The search failed: %1</source>

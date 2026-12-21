@@ -21,6 +21,7 @@ inline const QString kVolume = QStringLiteral("audio.volume");
 inline const QString kHwdec = QStringLiteral("video.hwdec");
 inline const QString kSubtitleLanguage = QStringLiteral("subtitles.language");
 inline const QString kSubtitleSecondLanguage = QStringLiteral("subtitles.secondLanguage");
+inline const QString kExcludedProviders = QStringLiteral("subtitles.excludedProviders");
 inline const QString kThumbnails = QStringLiteral("playback.thumbnails");
 inline const QString kResume = QStringLiteral("playback.resume");
 inline const QString kUiLanguage = QStringLiteral("ui.language");

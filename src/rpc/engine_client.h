@@ -82,6 +82,7 @@ private:
     void onProcessGone(const QString &why);
     void onNotification(const QString &method, const QJsonObject &params);
     void failSyncs(const QString &why);
+    void failSearches(const QString &why);
     void heartbeat();
     void touch();
     void stop();
@@ -99,6 +100,7 @@ private:
     QTimer m_idle;
     int m_searchesInFlight = 0;
     QStringList m_syncsInFlight;
+    QStringList m_searchIds; // started and not yet done
     QStringList m_syncsDone; // finished before their id was handed out
     int m_crashes = 0;          // consecutive, for the restart pause
     QElapsedTimer m_sinceCrash;

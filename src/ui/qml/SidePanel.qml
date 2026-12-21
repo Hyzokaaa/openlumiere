@@ -75,6 +75,42 @@ Rectangle {
         }
     }
 
+    // A subtitle site: its state, and a tap leaves it out (or brings it
+    // back) of the results and of later searches.
+    component SiteChip: Rectangle {
+        id: chip
+        required property var site
+        property string prefix: "site_"
+        readonly property bool good: site.state === "done" && site.count > 0 && !site.excluded
+        readonly property bool bad: !site.excluded && (site.state === "failed" || site.state === "timeout")
+        objectName: prefix + site.id
+        implicitWidth: chipText.implicitWidth + 18
+        implicitHeight: chipText.implicitHeight + 8
+        radius: height / 2
+        color: site.excluded ? "transparent" : good ? "#1c2a27" : bad ? "#2e2318" : Theme.hover
+        border.color: site.excluded ? Theme.track : "transparent"
+        ToolTip.visible: chipHover.hovered
+        ToolTip.text: site.excluded ? qsTr("Left out. Tap to search it again.")
+                                    : (site.error.length > 0 ? site.error + "\n" : "") + qsTr("Tap to leave it out of results and searches.")
+        ToolTip.delay: 400
+        HoverHandler { id: chipHover; cursorShape: Qt.PointingHandCursor }
+        TapHandler { onTapped: panel.actions.trigger("subtitles.toggleProvider", chip.site.id) }
+        Text {
+            id: chipText
+            anchors.centerIn: parent
+            font.pixelSize: Theme.smallFontSize
+            font.strikeout: chip.site.excluded
+            color: chip.site.excluded ? Theme.textMuted : chip.good ? "#7ee2cf" : chip.bad ? "#f4b77a" : Theme.textDim
+            text: chip.site.name + " · " + (chip.site.excluded ? qsTr("left out") : ({
+                "searching": qsTr("searching…"),
+                "done": String(chip.site.count),
+                "failed": qsTr("failed"),
+                "timeout": qsTr("no answer"),
+                "cancelled": qsTr("stopped"),
+            })[chip.site.state])
+        }
+    }
+
     component SectionTitle: Text {
         color: Theme.textMuted
         font.pixelSize: Theme.smallFontSize
@@ -413,9 +449,11 @@ Rectangle {
                 Layout.rightMargin: 16
                 spacing: 6
                 readonly property var all: panel.subtitles.providers
-                readonly property int answered: all.filter(p => p.state !== "searching").length
-                readonly property int found: all.filter(p => p.state === "done" && p.count > 0).length
-                readonly property int silent: all.filter(p => p.state === "timeout" || p.state === "failed").length
+                readonly property int answered: all.filter(p => !p.excluded && p.state !== "searching").length
+                readonly property int found: all.filter(p => p.state === "done" && p.count > 0 && !p.excluded).length
+                readonly property int silent: all.filter(p => !p.excluded && (p.state === "timeout" || p.state === "failed")).length
+                readonly property int asked: all.filter(p => !p.excluded).length
+                readonly property var filters: all.filter(p => p.excluded || (p.state === "done" && p.count > 0))
                 property bool expanded: false
                 RowLayout {
                     Layout.fillWidth: true
@@ -429,8 +467,8 @@ Rectangle {
                         text: {
                             const searching = panel.subtitles.phase === "searching"
                             if (searching)
-                                return qsTr("Searching %1 sites… (%2 answered)").arg(sites.all.length).arg(sites.answered)
-                            if (sites.silent === sites.all.length)
+                                return qsTr("Searching %1 sites… (%2 answered)").arg(sites.asked).arg(sites.answered)
+                            if (sites.asked > 0 && sites.silent === sites.asked)
                                 return qsTr("No site answered")
                             if (results.count === 0)
                                 return qsTr("No results")
@@ -458,11 +496,22 @@ Rectangle {
                     radius: 1.5
                     color: Theme.track
                     Rectangle {
-                        width: parent.width * (sites.all.length > 0 ? sites.answered / sites.all.length : 0)
+                        width: parent.width * (sites.asked > 0 ? sites.answered / sites.asked : 0)
                         height: parent.height
                         radius: 1.5
                         color: Theme.accent
                         Behavior on width { NumberAnimation { duration: 200 } }
+                    }
+                }
+                // Sites with results, and those left out: tap to filter.
+                Flow {
+                    objectName: "siteFilters"
+                    visible: !sites.expanded && sites.filters.length > 0
+                    Layout.fillWidth: true
+                    spacing: 6
+                    Repeater {
+                        model: sites.filters
+                        delegate: SiteChip { required property var modelData; site: modelData; prefix: "filter_" }
                     }
                 }
                 Flow {
@@ -471,32 +520,7 @@ Rectangle {
                     spacing: 6
                     Repeater {
                         model: sites.all
-                        delegate: Rectangle {
-                            id: chip
-                            required property var modelData
-                            readonly property bool good: modelData.state === "done" && modelData.count > 0
-                            readonly property bool bad: modelData.state === "failed" || modelData.state === "timeout"
-                            implicitWidth: chipText.implicitWidth + 18
-                            implicitHeight: chipText.implicitHeight + 6
-                            radius: height / 2
-                            color: good ? "#1c2a27" : bad ? "#2e2318" : Theme.hover
-                            ToolTip.visible: chipHover.hovered && modelData.error.length > 0
-                            ToolTip.text: modelData.error
-                            HoverHandler { id: chipHover }
-                            Text {
-                                id: chipText
-                                anchors.centerIn: parent
-                                font.pixelSize: Theme.smallFontSize
-                                color: chip.good ? "#7ee2cf" : chip.bad ? "#f4b77a" : Theme.textDim
-                                text: chip.modelData.name + " · " + ({
-                                    "searching": qsTr("searching…"),
-                                    "done": String(chip.modelData.count),
-                                    "failed": qsTr("failed"),
-                                    "timeout": qsTr("no answer"),
-                                    "cancelled": qsTr("stopped"),
-                                })[chip.modelData.state]
-                            }
-                        }
+                        delegate: SiteChip { required property var modelData; site: modelData }
                     }
                 }
             }
@@ -516,12 +540,12 @@ Rectangle {
                     font.pixelSize: Theme.fontSize
                     text: panel.subtitles.phase === "failed"
                           ? qsTr("The search failed: %1").arg(panel.subtitles.error)
-                          : sites.all.length > 0 && sites.silent === sites.all.length
+                          : sites.asked > 0 && sites.silent === sites.asked
                             ? qsTr("No site answered in time. It may be your connection, or the sites are busy.")
                             : qsTr("No site has subtitles in %1 for this video.").arg(panel.subtitles.languagesText)
                 }
                 SmallButton {
-                    visible: panel.subtitles.phase === "failed" || (sites.all.length > 0 && sites.silent === sites.all.length)
+                    visible: panel.subtitles.phase === "failed" || (sites.asked > 0 && sites.silent === sites.asked)
                     text: qsTr("Try again")
                     accent: true
                     onClicked: panel.actions.trigger("subtitles.search")

@@ -45,6 +45,7 @@ struct SearchRequest
     QString videoPath;
     QStringList languages; // ISO 639-2/B
     int providerTimeoutMs = 8000;
+    QStringList providers; // engine ids to ask; empty: all of them
 };
 
 struct DownloadedSubtitle

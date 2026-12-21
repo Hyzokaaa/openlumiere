@@ -4,6 +4,7 @@
 #include "subtitles_vm.h"
 
 #include "settings_schema.h"
+#include "subtitle_providers.h"
 #include "subtitle_service.h"
 
 #include <QCoreApplication>
@@ -15,24 +16,6 @@
 namespace ol {
 
 namespace {
-
-// The sites as people know them (the engine names them for machines).
-QString providerName(const QString &id)
-{
-    static const QHash<QString, QString> names{
-        {QStringLiteral("animetosho_net"), QStringLiteral("AnimeTosho")},
-        {QStringLiteral("gestdown"), QStringLiteral("Gestdown")},
-        {QStringLiteral("opensubtitles"), QStringLiteral("OpenSubtitles.org")},
-        {QStringLiteral("opensubtitlescom"), QStringLiteral("OpenSubtitles.com")},
-        {QStringLiteral("subtis"), QStringLiteral("Subtis")},
-        {QStringLiteral("subtitulamostv"), QStringLiteral("Subtitulamos")},
-        {QStringLiteral("yifysubtitles"), QStringLiteral("YIFY Subtitles")},
-        {QStringLiteral("subdl"), QStringLiteral("SubDL")},
-        {QStringLiteral("podnapisi"), QStringLiteral("Podnapisi")},
-        {QStringLiteral("addic7ed"), QStringLiteral("Addic7ed")},
-    };
-    return names.value(id, id);
-}
 
 // "spa-MX" → "Español (México)": the languages Options offers, by name.
 QString languageText(const QString &code)
@@ -106,11 +89,23 @@ QString SubtitlesVm::error() const
 QVariantList SubtitlesVm::providers() const
 {
     QVariantList out;
+    const QStringList excluded = m_service->excludedProviders();
     for (const ProviderStatus &p : m_service->providers())
-        out.append(QVariantMap{{QStringLiteral("name"), providerName(p.provider)},
+        out.append(QVariantMap{{QStringLiteral("id"), p.provider},
+                               {QStringLiteral("name"), providerDisplayName(p.provider)},
                                {QStringLiteral("state"), stateName(p.state)},
                                {QStringLiteral("count"), p.count},
-                               {QStringLiteral("error"), p.error}});
+                               {QStringLiteral("error"), p.error},
+                               {QStringLiteral("excluded"), excluded.contains(p.provider)}});
+    // Left out and so not asked: still listed, to bring them back.
+    for (const QString &id : excluded)
+        if (std::ranges::none_of(m_service->providers(), [&](const ProviderStatus &p) { return p.provider == id; }))
+            out.append(QVariantMap{{QStringLiteral("id"), id},
+                                   {QStringLiteral("name"), providerDisplayName(id)},
+                                   {QStringLiteral("state"), QStringLiteral("excluded")},
+                                   {QStringLiteral("count"), 0},
+                                   {QStringLiteral("error"), QString()},
+                                   {QStringLiteral("excluded"), true}});
     return out;
 }
 
@@ -121,7 +116,7 @@ QVariantList SubtitlesVm::results() const
     const QString loaded = m_service->loadedResultId();
     for (const SubtitleResult &r : m_service->results())
         out.append(QVariantMap{{QStringLiteral("id"), r.id},
-                               {QStringLiteral("provider"), providerName(r.provider)},
+                               {QStringLiteral("provider"), providerDisplayName(r.provider)},
                                {QStringLiteral("name"), r.name},
                                {QStringLiteral("language"), languageText(r.language)},
                                {QStringLiteral("matchedBy"), r.matchedBy},

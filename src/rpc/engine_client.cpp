@@ -260,6 +260,14 @@ void EngineClient::onProcessGone(const QString &why)
         m_peer = nullptr;
     }
     failSyncs(why);
+    failSearches(why);
+}
+
+// A search the engine cannot finish any more ends here, with the reason.
+void EngineClient::failSearches(const QString &why)
+{
+    for (const QString &id : std::exchange(m_searchIds, {}))
+        Q_EMIT searchFinished(id, false, why);
 }
 
 void EngineClient::failSyncs(const QString &why)
@@ -281,14 +289,18 @@ QFuture<Result<QJsonValue>> EngineClient::request(const QString &method, const Q
 
 QFuture<Result<QString>> EngineClient::startSearch(const SearchRequest &request)
 {
-    const QJsonObject params{{QStringLiteral("path"), request.videoPath},
-                             {QStringLiteral("languages"), QJsonArray::fromStringList(request.languages)},
-                             {QStringLiteral("timeoutMs"), request.providerTimeoutMs}};
+    QJsonObject params{{QStringLiteral("path"), request.videoPath},
+                       {QStringLiteral("languages"), QJsonArray::fromStringList(request.languages)},
+                       {QStringLiteral("timeoutMs"), request.providerTimeoutMs}};
+    if (!request.providers.isEmpty())
+        params.insert(QStringLiteral("providers"), QJsonArray::fromStringList(request.providers));
     return this->request(QStringLiteral("search.start"), params).then(this, [this](const Result<QJsonValue> &r) -> Result<QString> {
         if (!r)
             return std::unexpected(r.error());
         ++m_searchesInFlight;
-        return r->toObject().value(QStringLiteral("searchId")).toString();
+        const QString id = r->toObject().value(QStringLiteral("searchId")).toString();
+        m_searchIds.append(id);
+        return id;
     });
 }
 
@@ -345,6 +357,7 @@ void EngineClient::onNotification(const QString &method, const QJsonObject &p)
         Q_EMIT resultsFound(p.value(QStringLiteral("searchId")).toString(), results);
     } else if (method == QLatin1String("search.done")) {
         m_searchesInFlight = std::max(0, m_searchesInFlight - 1);
+        m_searchIds.removeOne(p.value(QStringLiteral("searchId")).toString());
         Q_EMIT searchFinished(p.value(QStringLiteral("searchId")).toString(),
                               p.value(QStringLiteral("cancelled")).toBool(), p.value(QStringLiteral("error")).toString());
     } else if (method == QLatin1String("sync.done")) {
@@ -399,6 +412,7 @@ void EngineClient::stop()
         process->deleteLater();
     }
     failSyncs(QStringLiteral("engine stopped"));
+    failSearches(QStringLiteral("engine stopped"));
 }
 
 } // namespace ol
