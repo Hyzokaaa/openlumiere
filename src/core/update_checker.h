@@ -87,8 +87,11 @@ public:
         QString package;   // the file `packageSuffix` names, if published
         QString checksums; // the release's SHA256SUMS, if published
     };
+    // `experimentalOnly`: an app that is the experimental build (Linux) can
+    // only become a newer one of those; releases are a different app.
     static std::optional<Pick> newest(const QList<ReleaseInfo> &releases, const AppVersion &current,
-                                      const QString &packageSuffix = {}, bool experimental = false);
+                                      const QString &packageSuffix = {}, bool experimental = false,
+                                      bool experimentalOnly = false);
     // On the experimental channel.
     bool experimental() const;
     // The installation decides the channel (a Flatpak app), not Options.

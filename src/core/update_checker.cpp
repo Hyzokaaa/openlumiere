@@ -116,7 +116,8 @@ void UpdateChecker::start(int firstDelayMs)
 }
 
 std::optional<UpdateChecker::Pick> UpdateChecker::newest(const QList<ReleaseInfo> &releases, const AppVersion &current,
-                                                         const QString &packageSuffix, bool experimental)
+                                                         const QString &packageSuffix, bool experimental,
+                                                         bool experimentalOnly)
 {
     const bool prereleases = current.isPrerelease() || experimental;
     std::optional<Pick> best;
@@ -131,6 +132,8 @@ std::optional<UpdateChecker::Pick> UpdateChecker::newest(const QList<ReleaseInfo
             if (!v || !v->isDev())
                 continue;
         } else {
+            if (experimentalOnly)
+                continue;
             if (r.prerelease && !prereleases)
                 continue;
             v = AppVersion::parse(r.tag);
@@ -178,7 +181,8 @@ void UpdateChecker::check(bool manual)
         }
         if (!manual && !enabled())
             return; // turned off while checking
-        const auto pick = newest(*releases, *m_current, packageSuffix(), experimental());
+        const auto pick = newest(*releases, *m_current, packageSuffix(), experimental(),
+                                 channelFixed() && experimental());
         if (!pick) {
             qCInfo(lcUpdates) << "up to date";
             setAvailable(std::nullopt);

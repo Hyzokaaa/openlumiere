@@ -258,6 +258,8 @@ private Q_SLOTS:
         QTRY_COMPARE(quit.size(), 1);
     }
 
+    static AppVersion beta3dev40() { return *AppVersion::parse(u"0.1.0-beta.3+dev.40"); }
+
     void experimentalBuildsOnlyOnThatChannel()
     {
         const AppVersion beta3 = *AppVersion::parse(u"0.1.0-beta.3");
@@ -284,6 +286,12 @@ private Q_SLOTS:
         QCOMPARE(UpdateChecker::newest(releases, *AppVersion::parse(u"0.0.9"), suffix, true)->version.toString(),
                  QStringLiteral("0.1.0-beta.4"));
         QVERIFY(!UpdateChecker::newest(releases, final1, suffix, true));
+        // The experimental app (Linux) waits for the build that follows the
+        // release: the release itself is the regular app.
+        QVERIFY(!UpdateChecker::newest(releases, beta3dev40(), suffix, true, true));
+        releases.prepend(FakeReleaseFeed::experimental(QStringLiteral("0.1.0-beta.4+dev.45")));
+        QCOMPARE(UpdateChecker::newest(releases, beta3dev40(), suffix, true, true)->version.toString(),
+                 QStringLiteral("0.1.0-beta.4+dev.45"));
 
         // A name without a build number is not trusted.
         QVERIFY(!UpdateChecker::newest({FakeReleaseFeed::experimental(QStringLiteral("0.2.0"))}, beta3, suffix, true));
