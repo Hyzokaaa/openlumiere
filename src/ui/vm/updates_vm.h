@@ -32,12 +32,15 @@ class UpdatesVm : public QObject
     // "" / "opening" / "opened" / "failed": OpenLumière Experimental handed
     // to the system's installer.
     Q_PROPERTY(QString experimentalInstall READ experimentalInstall NOTIFY changed)
+    Q_PROPERTY(QString experimentalCommand READ experimentalCommand CONSTANT)
     Q_PROPERTY(bool promptVisible READ promptVisible NOTIFY changed)
     // It can update itself (Windows setup): "Update now" instead of "Download".
     Q_PROPERTY(bool installable READ installable NOTIFY changed)
     Q_PROPERTY(bool downloading READ downloading NOTIFY changed)
     Q_PROPERTY(double progress READ progress NOTIFY changed) // 0..1
     Q_PROPERTY(bool failed READ failed NOTIFY changed)
+    // Out, but not yet installable here: it installs by itself in a while.
+    Q_PROPERTY(bool waiting READ waiting NOTIFY changed)
 
 public:
     explicit UpdatesVm(const UpdateChecker *checker, QObject *parent = nullptr);
@@ -49,6 +52,7 @@ public:
     bool channelFixed() const;
     bool experimental() const;
     QString experimentalInstall() const;
+    QString experimentalCommand() const;
     bool checkFailed() const;
     QDateTime lastChecked() const;
     bool promptVisible() const;
@@ -56,6 +60,7 @@ public:
     bool downloading() const;
     double progress() const;
     bool failed() const;
+    bool waiting() const;
 
 Q_SIGNALS:
     void changed();

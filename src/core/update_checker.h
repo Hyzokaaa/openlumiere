@@ -45,7 +45,11 @@ public:
     static constexpr int kStartDelayMs = 5000;
     static constexpr int kIntervalMs = 24 * 60 * 60 * 1000;
 
-    enum class InstallStep { None, Downloading, Failed };
+    // Waiting: the release is out but not yet installable from here; it is
+    // tried again by itself every kPublishRetryMs, kPublishRetries times.
+    enum class InstallStep { None, Downloading, Waiting, Failed };
+    static constexpr int kPublishRetryMs = 2 * 60 * 1000;
+    static constexpr int kPublishRetries = 15;
     // Handing OpenLumière Experimental to the system's installer.
     enum class ExperimentalStep { None, Opening, Opened, Failed };
 
@@ -56,6 +60,8 @@ public:
 
     // Schedules the automatic checks (when the setting allows them).
     void start(int firstDelayMs = kStartDelayMs);
+    // Tests wait less for a release to be published.
+    void setPublishRetryInterval(int ms) { m_retry.setInterval(ms); }
 
     // Empty when there is nothing newer.
     QString availableVersion() const { return m_available ? m_available->toString() : QString(); }
@@ -96,6 +102,9 @@ public:
     bool experimental() const;
     // The installation decides the channel (a Flatpak app), not Options.
     bool channelFixed() const;
+    // A terminal command that installs OpenLumière Experimental next to
+    // this app, where that is how the channel works (Flatpak).
+    QString experimentalInstallCommand() const;
     ExperimentalStep experimentalStep() const { return m_experimentalStep; }
 
 Q_SIGNALS:
@@ -132,6 +141,8 @@ private:
     bool m_promptWanted = false;
     bool m_promptForced = false; // asked for: shows even over a playing video
     QTimer m_timer;
+    QTimer m_retry;   // tries the install again while Waiting
+    int m_retries = 0; // of the version available
 };
 
 } // namespace ol

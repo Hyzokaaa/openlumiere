@@ -42,6 +42,9 @@ UpdateChecker::UpdateChecker(IReleaseFeed *feed, SettingsStore *settings, Osd *o
 {
     if (!m_current)
         qCWarning(lcUpdates).noquote() << "cannot read the version" << currentVersion << "- update checks are off";
+    m_retry.setSingleShot(true);
+    m_retry.setInterval(kPublishRetryMs);
+    connect(&m_retry, &QTimer::timeout, this, &UpdateChecker::install);
     m_timer.setSingleShot(true);
     connect(&m_timer, &QTimer::timeout, this, [this] {
         m_timer.start(kIntervalMs);
@@ -103,6 +106,11 @@ bool UpdateChecker::experimental() const
 bool UpdateChecker::channelFixed() const
 {
     return m_installer && m_installer->fixedExperimental().has_value();
+}
+
+QString UpdateChecker::experimentalInstallCommand() const
+{
+    return m_installer ? m_installer->experimentalInstallCommand() : QString();
 }
 
 bool UpdateChecker::enabled() const
@@ -215,6 +223,8 @@ void UpdateChecker::setAvailable(std::optional<Pick> pick)
     m_checksums = pick ? pick->checksums : QString();
     m_step = InstallStep::None;
     m_progress = 0.0;
+    m_retry.stop();
+    m_retries = 0;
     if (!m_available) {
         m_promptWanted = false;
         m_promptForced = false;
@@ -240,6 +250,7 @@ void UpdateChecker::install()
 {
     if (!canInstall() || m_step == InstallStep::Downloading)
         return;
+    m_retry.stop();
     m_step = InstallStep::Downloading;
     m_progress = 0.0;
     Q_EMIT changed();
@@ -255,6 +266,16 @@ void UpdateChecker::install()
             if (done) {
                 qCInfo(lcUpdates) << "installer started, quitting";
                 Q_EMIT quitRequested();
+                return;
+            }
+            // Out on GitHub, not yet where it installs from: wait for it.
+            if (done.error().code == Error::Code::NotFound && m_retries < kPublishRetries) {
+                qCInfo(lcUpdates).noquote() << "not published yet, trying again later:" << done.error().message;
+                if (m_retries++ == 0)
+                    m_osd->show(tr("The new version is still being published: it will install by itself"));
+                m_step = InstallStep::Waiting;
+                m_retry.start();
+                Q_EMIT changed();
                 return;
             }
             qCWarning(lcUpdates).noquote() << "update failed:" << done.error().message;

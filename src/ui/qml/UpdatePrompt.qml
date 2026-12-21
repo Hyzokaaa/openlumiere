@@ -88,6 +88,8 @@ Rectangle {
                     Layout.fillWidth: true
                     text: card.updates.downloading
                           ? qsTr("Downloading… %1 %").arg(Math.round(card.updates.progress * 100))
+                          : card.updates.waiting
+                            ? qsTr("It is still being published. It will install by itself in a few minutes; OpenLumière will then close and open again.")
                           : card.updates.failed
                             ? qsTr("It could not be installed. You can try again or download it from its page.")
                             : card.updates.installable
@@ -146,7 +148,8 @@ Rectangle {
                 visible: card.updates.installable
                 enabled: !card.updates.downloading
                 primary: true
-                text: card.updates.failed ? qsTr("Try again") : qsTr("Update now")
+                // While waiting, a click tries right away.
+                text: card.updates.failed || card.updates.waiting ? qsTr("Try again") : qsTr("Update now")
                 onClicked: card.actions.trigger("updates.install")
             }
         }

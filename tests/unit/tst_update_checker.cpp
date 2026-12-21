@@ -258,6 +258,59 @@ private Q_SLOTS:
         QTRY_COMPARE(quit.size(), 1);
     }
 
+    void waitsForTheReleaseToBePublished()
+    {
+        // The release is on GitHub before Flatpak's repository has it (and
+        // its cache may lag): that is no failure, it installs by itself.
+        FakeUpdateInstaller flatpak;
+        flatpak.suffix.clear();
+        flatpak.fromRepository = true;
+        m_feed.answer = QList<ReleaseInfo>{FakeReleaseFeed::release(QStringLiteral("v0.2.0-beta.1"), true)};
+        m_actions = std::make_unique<ActionRegistry>();
+        m_checker = std::make_unique<UpdateChecker>(&m_feed, m_settings.get(), &m_osd, &m_state,
+                                                    QStringLiteral("0.1.0-beta.1"), &flatpak);
+        m_checker->setPublishRetryInterval(50);
+        QVERIFY(m_checker->registerInto(*m_actions));
+        QSignalSpy quit(m_checker.get(), &UpdateChecker::quitRequested);
+        m_checker->start(0);
+        QTRY_VERIFY(m_checker->canInstall());
+        QVERIFY(m_actions->trigger(QStringLiteral("updates.install")));
+        const auto notYet = [&] { flatpak.finish(fail(Error::Code::NotFound, QStringLiteral("not in the repository yet"))); };
+        notYet();
+        QTRY_COMPARE(m_checker->installStep(), UpdateChecker::InstallStep::Waiting);
+        QCOMPARE(m_messages.last(),
+                 QStringLiteral("The new version is still being published: it will install by itself"));
+        // It tries again by itself, and says so only once.
+        QTRY_COMPARE(flatpak.asked.size(), 4);
+        notYet();
+        QTRY_COMPARE(flatpak.asked.size(), 6);
+        QCOMPARE(m_messages.count(QStringLiteral("The new version is still being published: it will install by itself")), 1);
+        flatpak.finish({});
+        QTRY_COMPARE(quit.size(), 1);
+    }
+
+    void stopsWaitingAfterAWhile()
+    {
+        FakeUpdateInstaller flatpak;
+        flatpak.suffix.clear();
+        flatpak.fromRepository = true;
+        m_feed.answer = QList<ReleaseInfo>{FakeReleaseFeed::release(QStringLiteral("v0.2.0-beta.1"), true)};
+        m_actions = std::make_unique<ActionRegistry>();
+        m_checker = std::make_unique<UpdateChecker>(&m_feed, m_settings.get(), &m_osd, &m_state,
+                                                    QStringLiteral("0.1.0-beta.1"), &flatpak);
+        m_checker->setPublishRetryInterval(1);
+        QVERIFY(m_checker->registerInto(*m_actions));
+        m_checker->start(0);
+        QTRY_VERIFY(m_checker->canInstall());
+        QVERIFY(m_actions->trigger(QStringLiteral("updates.install")));
+        for (int i = 0; i <= UpdateChecker::kPublishRetries; ++i) {
+            QTRY_COMPARE(flatpak.asked.size(), 2 * (i + 1));
+            flatpak.finish(fail(Error::Code::NotFound, QStringLiteral("not in the repository yet")));
+        }
+        QTRY_COMPARE(m_checker->installStep(), UpdateChecker::InstallStep::Failed);
+        QCOMPARE(m_messages.last(), QStringLiteral("The update could not be installed"));
+    }
+
     static AppVersion beta3dev40() { return *AppVersion::parse(u"0.1.0-beta.3+dev.40"); }
 
     void experimentalBuildsOnlyOnThatChannel()

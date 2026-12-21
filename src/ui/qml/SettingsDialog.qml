@@ -297,14 +297,13 @@ Popup {
                             width: parent.width
                             height: shown ? checkRow.implicitHeight + channelRow.height + 28 : 0
                             visible: shown
-                            // A Flatpak: the experimental channel is an installation of
-                            // its own. The switch says which one this is; turned on, it
-                            // hands the experimental one to the system's installer.
                             // A Flatpak: OpenLumière Experimental is an app of its own,
                             // installed next to this one by the system's installer.
                             ColumnLayout {
                                 id: channelRow
                                 objectName: "channelRow"
+                                // "Install…" shows the ways to install it.
+                                property bool installing: false
                                 visible: dialog.updates !== null && dialog.updates.channelFixed
                                 anchors { left: parent.left; right: parent.right; top: parent.top }
                                 anchors { topMargin: 14; leftMargin: 20; rightMargin: 20 }
@@ -326,10 +325,8 @@ Popup {
                                         objectName: "installExperimentalButton"
                                         visible: dialog.updates !== null && !dialog.updates.experimental
                                         text: qsTr("Install…")
-                                        enabled: (dialog.actions.language, dialog.actions.isEnabled("updates.installExperimental"))
-                                                 && dialog.updates.experimentalInstall !== "opening"
-                                        opacity: enabled ? 1 : 0.5
-                                        onClicked: dialog.actions.trigger("updates.installExperimental")
+                                        selected: channelRow.installing
+                                        onClicked: channelRow.installing = !channelRow.installing
                                     }
                                 }
                                 Text {
@@ -338,14 +335,18 @@ Popup {
                                     text: !dialog.updates ? ""
                                         : dialog.updates.experimental
                                           ? qsTr("It updates to every test build and may have bugs. The regular version is an app of its own: to go back, open “OpenLumière”. You can uninstall this one from your software centre whenever you like.")
-                                          : dialog.updates.experimentalInstall === "opened"
-                                            ? qsTr("Your software centre has opened. Press “Install” there; then you will find it as “OpenLumière Experimental”.")
-                                            : dialog.updates.experimentalInstall === "failed"
-                                              ? qsTr("The installer could not be opened. You can install it from OpenLumière's website.")
-                                              : qsTr("An app of its own, installed next to this one, with its own icon. It gets every test build and may have bugs. It starts with your settings.")
+                                          : qsTr("An app of its own, installed next to this one, with its own icon. It gets every test build and may have bugs. It starts with your settings.")
                                     color: Theme.textDim
                                     font.pixelSize: Theme.smallFontSize
                                     wrapMode: Text.WordWrap
+                                }
+                                ExperimentalInstall {
+                                    objectName: "experimentalInstall"
+                                    visible: channelRow.installing && dialog.updates !== null && !dialog.updates.experimental
+                                    Layout.fillWidth: true
+                                    Layout.topMargin: 10
+                                    updates: dialog.updates
+                                    actions: dialog.actions
                                 }
                             }
                             RowLayout {

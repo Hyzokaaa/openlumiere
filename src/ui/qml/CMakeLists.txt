@@ -34,6 +34,7 @@ qt_add_qml_module(ol_ui_qml
         KeyboardLayouts.js
         TitleBar.qml
         UpdatePrompt.qml
+        ExperimentalInstall.qml
         ResizeEdges.qml
     IMPORTS OpenLumiere.Vm OpenLumiere.Video
 )

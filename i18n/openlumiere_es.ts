@@ -1303,6 +1303,10 @@
       <translation>OpenLumière está al día</translation>
     </message>
     <message>
+      <source>The new version is still being published: it will install by itself</source>
+      <translation>La versión nueva se está terminando de publicar: se instalará sola</translation>
+    </message>
+    <message>
       <source>The update could not be installed</source>
       <translation>No se pudo instalar la actualización</translation>
     </message>
@@ -1380,6 +1384,37 @@
     <message>
       <source>Fullscreen</source>
       <translation>Pantalla completa</translation>
+    </message>
+  </context>
+  <context>
+    <name>ExperimentalInstall</name>
+    <message>
+      <source>Open the software centre</source>
+      <translation>Abrir el centro de software</translation>
+    </message>
+    <message>
+      <source>Press “Install” there. If it asks which program to open the file with instead, close it and use the command below.</source>
+      <translation>Pulsa «Instalar» allí. Si en su lugar te pregunta con qué programa abrir el archivo, ciérralo y usa el comando de abajo.</translation>
+    </message>
+    <message>
+      <source>The software centre could not be opened: use the command below.</source>
+      <translation>No se pudo abrir el centro de software: usa el comando de abajo.</translation>
+    </message>
+    <message>
+      <source>It shows its install window, if your system has one that installs Flatpak apps.</source>
+      <translation>Muestra su ventana de instalación, si tu sistema tiene uno que instale apps Flatpak.</translation>
+    </message>
+    <message>
+      <source>Or paste this in a terminal:</source>
+      <translation>O pega esto en una terminal:</translation>
+    </message>
+    <message>
+      <source>Copied</source>
+      <translation>Copiado</translation>
+    </message>
+    <message>
+      <source>Copy</source>
+      <translation>Copiar</translation>
     </message>
   </context>
   <context>
@@ -1698,14 +1733,6 @@
       <translation>Se actualiza con cada versión de prueba y puede tener fallos. La versión normal es una app aparte: para volver, abre «OpenLumière». Puedes desinstalar esta cuando quieras desde tu centro de software.</translation>
     </message>
     <message>
-      <source>Your software centre has opened. Press “Install” there; then you will find it as “OpenLumière Experimental”.</source>
-      <translation>Se ha abierto tu centro de software. Pulsa «Instalar» allí; después la encontrarás como «OpenLumière Experimental».</translation>
-    </message>
-    <message>
-      <source>The installer could not be opened. You can install it from OpenLumière's website.</source>
-      <translation>No se pudo abrir el instalador. Puedes instalarla desde la web de OpenLumière.</translation>
-    </message>
-    <message>
       <source>An app of its own, installed next to this one, with its own icon. It gets every test build and may have bugs. It starts with your settings.</source>
       <translation>Una app aparte que se instala junto a esta, con su propio icono. Recibe cada versión de prueba y puede tener fallos. Empieza con tus ajustes.</translation>
     </message>
@@ -2020,6 +2047,10 @@
     <message>
       <source>Downloading… %1 %</source>
       <translation>Descargando… %1 %</translation>
+    </message>
+    <message>
+      <source>It is still being published. It will install by itself in a few minutes; OpenLumière will then close and open again.</source>
+      <translation>Se está terminando de publicar. Se instalará sola en unos minutos; entonces OpenLumière se cerrará y se volverá a abrir.</translation>
     </message>
     <message>
       <source>It could not be installed. You can try again or download it from its page.</source>

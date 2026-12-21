@@ -45,11 +45,17 @@ public:
             Result<void>(fail(Error::Code::Unsupported, QStringLiteral("the channel is an option here"))));
     }
 
+    // The same, for a terminal: works where no software centre takes the
+    // file. Empty where the channel is an option.
+    virtual QString experimentalInstallCommand() const { return {}; }
+
     // Downloads the package and the release's SHA256SUMS, checks the
     // package against it (checksumFor) and starts installing. `progress`
     // gets 0..1 while downloading. On success the installer (or the
     // script that swaps a portable copy, or the updated Flatpak) is running
-    // and the app should quit.
+    // and the app should quit. Error::Code::NotFound: the release is out but
+    // not yet where this installer gets it from (Flatpak's repository is
+    // published, and cached, after it): worth trying again in a while.
     virtual QFuture<Result<void>> install(const QUrl &package, const QUrl &checksums,
                                           std::function<void(double)> progress) = 0;
 };

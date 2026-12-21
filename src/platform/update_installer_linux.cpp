@@ -269,6 +269,11 @@ public:
         return promise->future();
     }
 
+    QString experimentalInstallCommand() const override
+    {
+        return QStringLiteral("flatpak install --user %1").arg(QLatin1String(kExperimentalRef));
+    }
+
     QFuture<Result<void>> install(const QUrl &, const QUrl &, std::function<void(double)> progress) override
     {
         auto promise = std::make_shared<QPromise<Result<void>>>();

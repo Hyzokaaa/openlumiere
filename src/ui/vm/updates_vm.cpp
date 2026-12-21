@@ -34,6 +34,11 @@ bool UpdatesVm::experimental() const
     return m_checker->experimental();
 }
 
+QString UpdatesVm::experimentalCommand() const
+{
+    return m_checker->experimentalInstallCommand();
+}
+
 QString UpdatesVm::experimentalInstall() const
 {
     switch (m_checker->experimentalStep()) {
@@ -87,6 +92,11 @@ double UpdatesVm::progress() const
 bool UpdatesVm::failed() const
 {
     return m_checker->installStep() == UpdateChecker::InstallStep::Failed;
+}
+
+bool UpdatesVm::waiting() const
+{
+    return m_checker->installStep() == UpdateChecker::InstallStep::Waiting;
 }
 
 } // namespace ol
