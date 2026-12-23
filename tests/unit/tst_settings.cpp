@@ -63,6 +63,31 @@ private Q_SLOTS:
         QCOMPARE(store.doubleValue(settings::kVolume), 40.0);
     }
 
+    void colourSettingsTakeTheUsersOwn()
+    {
+        SettingsStore store;
+        QCOMPARE(store.stringValue(settings::kAccent), QStringLiteral("#2dd4bf"));
+        QCOMPARE(store.stringValue(settings::kTheme), QStringLiteral("dark"));
+        QVERIFY(store.stringValue(settings::kTint).isEmpty());
+        // Ours, the system's, or any #rrggbb (kept in lower case).
+        QVERIFY(store.set(settings::kAccent, QStringLiteral("system")));
+        QVERIFY(store.set(settings::kAccent, QStringLiteral("#A1B2C3")));
+        QCOMPARE(store.stringValue(settings::kAccent), QStringLiteral("#a1b2c3"));
+        QVERIFY(store.set(settings::kTint, QStringLiteral("#123456")));
+        QVERIFY(store.set(settings::kTint, QString()));
+        for (const QString bad : {QStringLiteral("blue"), QStringLiteral("#12345"), QStringLiteral("#1234567"),
+                                  QStringLiteral("12345g")})
+            QCOMPARE(store.set(settings::kAccent, bad).error().code, Error::Code::InvalidArgument);
+        // Only colour settings take any colour.
+        QCOMPARE(store.set(settings::kTheme, QStringLiteral("#123456")).error().code, Error::Code::InvalidArgument);
+        QCOMPARE(store.set(settings::kSubtitleBorder, QStringLiteral("#123456")).error().code, Error::Code::InvalidArgument);
+        // And they survive a restart.
+        QVERIFY(store.set(settings::kAccent, QStringLiteral("#a1b2c3")));
+        SettingsStore again;
+        QVERIFY(again.loadJson(store.toJson()));
+        QCOMPARE(again.stringValue(settings::kAccent), QStringLiteral("#a1b2c3"));
+    }
+
     void cycleStepsThroughTheChoices()
     {
         SettingsStore store;

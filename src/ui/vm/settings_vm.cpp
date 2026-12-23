@@ -156,6 +156,7 @@ QVariantMap SettingsVm::describe(const QString &key) const
         {QStringLiteral("choices"), choices},
         {QStringLiteral("restartRequired"), def.restartRequired},
         {QStringLiteral("widget"), def.widget},
+        {QStringLiteral("anyColor"), def.anyColor},
         {QStringLiteral("minimum"), def.minimum},
         {QStringLiteral("maximum"), def.maximum},
         {QStringLiteral("step"), def.step},

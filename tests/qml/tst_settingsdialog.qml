@@ -35,6 +35,20 @@ Item {
             tryVerify(() => !dialog.visible)
         }
 
+        // Every row has one (hidden unless its setting takes any colour).
+        function visibleOwnSwatch(item) {
+            if (!item || !item.visible)
+                return null
+            if (item.objectName === "swatch_own")
+                return item
+            for (let i = 0; i < item.children.length; ++i) {
+                const found = visibleOwnSwatch(item.children[i])
+                if (found)
+                    return found
+            }
+            return null
+        }
+
         function test_showsTheCategory() {
             const list = findChild(dialog.contentItem, "settingsList")
             tryCompare(list, "count", 4) // language, stay on top, title bar, single window
@@ -329,6 +343,28 @@ Item {
             wait(250)
             grabImage(root).save(fixture.shotsDir + "/options-subtitles-open.png")
             combo.popup.close()
+
+            // Appearance: the dialog itself shows the colours chosen.
+            Theme.settings = testSettings
+            dialog.category = "appearance"
+            wait(150)
+            grabImage(root).save(fixture.shotsDir + "/options-appearance.png")
+            testActions.trigger("settings.set", { key: "appearance.theme", value: "graphite" })
+            testActions.trigger("settings.set", { key: "appearance.accent", value: "#f06aa8" })
+            testActions.trigger("settings.set", { key: "appearance.tint", value: "#9a5fd8" })
+            wait(150)
+            grabImage(root).save(fixture.shotsDir + "/options-appearance-graphite.png")
+            testActions.trigger("settings.set", { key: "appearance.theme", value: "black" })
+            testActions.trigger("settings.set", { key: "appearance.accent", value: "#f5c542" })
+            testActions.trigger("settings.set", { key: "appearance.tint", value: "" })
+            const own = visibleOwnSwatch(findChild(dialog.contentItem, "settingsList"))
+            verify(own)
+            mouseClick(own)
+            wait(250)
+            grabImage(root).save(fixture.shotsDir + "/options-appearance-picker.png")
+            keyClick(Qt.Key_Escape) // closes the picker
+            testActions.trigger("settings.restoreDefaults", "appearance")
+            Theme.settings = null
         }
     }
 }

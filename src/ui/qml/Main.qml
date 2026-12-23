@@ -151,7 +151,11 @@ Window {
             wasMaximized = v === Window.Maximized
     }
 
-    Component.onCompleted: if (source.toString().length > 0) actions.trigger("file.open", source)
+    Component.onCompleted: {
+        Theme.settings = settings // colours follow Options › Appearance
+        if (source.toString().length > 0)
+            actions.trigger("file.open", source)
+    }
 
     Timer {
         id: idleTimer
@@ -438,7 +442,7 @@ Window {
                 anchors.margins: 12
                 visible: drop.containsDrag
                 radius: 12
-                color: "#402dd4bf"
+                color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.25)
                 border.color: Theme.accent
                 border.width: 2
                 Text {

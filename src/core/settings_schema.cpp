@@ -6,6 +6,7 @@
 #include "i_player_backend.h"
 
 #include <QCoreApplication>
+#include <QRegularExpression>
 
 #include <algorithm>
 
@@ -85,6 +86,61 @@ const SettingsSchema &SettingsSchema::standard()
             // Language names stay in their own language.
             .choiceTitles = {QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Same as the system")), QStringLiteral("English (US)"),
                              QStringLiteral("English (UK)"), QStringLiteral("Español")},
+        },
+        {
+            .key = settings::kTheme,
+            .type = QMetaType::fromType<QString>(),
+            .defaultValue = QStringLiteral("dark"),
+            .choices = {QStringLiteral("dark"), QStringLiteral("black"), QStringLiteral("graphite")},
+            .category = QStringLiteral("appearance"),
+            .title = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Theme")),
+            .description = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Pure black blends the panels with the video in the dark; graphite is lighter, for a lit room.")),
+            .keywords = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "theme, dark, black, oled, graphite, grey, look, appearance, skin")),
+            .choiceTitles = {QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Dark")),
+                             QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Pure black")),
+                             QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Graphite"))},
+        },
+        {
+            .key = settings::kAccent,
+            .type = QMetaType::fromType<QString>(),
+            .defaultValue = QStringLiteral("#2dd4bf"),
+            .choices = {QStringLiteral("system"), QStringLiteral("#2dd4bf"), QStringLiteral("#4f8ff7"),
+                        QStringLiteral("#8b7cf6"), QStringLiteral("#f06aa8"), QStringLiteral("#f2555a"),
+                        QStringLiteral("#f59b42"), QStringLiteral("#f5c542"), QStringLiteral("#5ccf6e")},
+            .category = QStringLiteral("appearance"),
+            .title = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Accent colour")),
+            .description = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Buttons, the progress bar and what is selected.")),
+            .keywords = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "accent, colour, color, highlight, theme, system colour")),
+            .choiceTitles = {QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Same as the system")),
+                             QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Turquoise")),
+                             QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Blue")),
+                             QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Violet")),
+                             QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Pink")),
+                             QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Red")),
+                             QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Orange")),
+                             QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Amber")),
+                             QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Green"))},
+            .widget = QStringLiteral("color"),
+            .anyColor = true,
+        },
+        {
+            .key = settings::kTint,
+            .type = QMetaType::fromType<QString>(),
+            .defaultValue = QString(),
+            .choices = {QString(), QStringLiteral("#3f6fd8"), QStringLiteral("#2fa58a"),
+                        QStringLiteral("#d8943f"), QStringLiteral("#9a5fd8"), QStringLiteral("#d85f86")},
+            .category = QStringLiteral("appearance"),
+            .title = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Background tint")),
+            .description = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "A touch of colour in the panels and menus; they stay dark.")),
+            .keywords = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "tint, background, colour, color, hue, warm, cool, theme")),
+            .choiceTitles = {QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "None")),
+                             QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Blue")),
+                             QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Green")),
+                             QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Warm")),
+                             QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Violet")),
+                             QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Rose"))},
+            .widget = QStringLiteral("color"),
+            .anyColor = true,
         },
         {
             .key = settings::kStayOnTop,
@@ -377,6 +433,7 @@ const QList<SettingCategory> &SettingsSchema::categories()
 {
     static const QList<SettingCategory> list{
         {QStringLiteral("interface"), QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Interface"))},
+        {QStringLiteral("appearance"), QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Appearance"))},
         {QStringLiteral("playback"), QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Playback"))},
         {QStringLiteral("subtitles"), QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Subtitles"))},
         {QStringLiteral("subtitleStyle"), QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Subtitle style"))},
@@ -436,6 +493,9 @@ Result<QVariant> SettingsSchema::validate(const QString &key, const QVariant &va
         return fail(Error::Code::InvalidArgument, QStringLiteral("%1: below %2").arg(key, def->minimum.toString()));
     if (def->maximum.isValid() && converted.toDouble() > def->maximum.toDouble())
         return fail(Error::Code::InvalidArgument, QStringLiteral("%1: above %2").arg(key, def->maximum.toString()));
+    static const QRegularExpression hexColor(QStringLiteral("^#[0-9a-fA-F]{6}$"));
+    if (def->anyColor && hexColor.match(converted.toString()).hasMatch())
+        return QVariant(converted.toString().toLower());
     if (!def->choices.isEmpty() && !def->choices.contains(converted.toString()))
         return fail(Error::Code::InvalidArgument,
                     QStringLiteral("%1: must be one of %2").arg(key, def->choices.join(QLatin1String(", "))));

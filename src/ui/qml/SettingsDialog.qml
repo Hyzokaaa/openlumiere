@@ -555,33 +555,105 @@ Popup {
                                 }
                             }
                         }
-                        // Colours: swatches.
+                        // Colours: swatches. "system" is the desktop's accent, ""
+                        // is none; with anyColor, the last one opens a picker
+                        // and shows the user's own colour once chosen.
                         Row {
+                            id: swatches
                             objectName: "colorSwatches"
                             visible: row.modelData.widget === "color"
                             Layout.leftMargin: 20
                             spacing: 10
+                            readonly property bool own: row.modelData.anyColor === true
+                                && row.modelData.choices.every(c => c.value !== row.value)
+                            function set(value) {
+                                dialog.actions.trigger("settings.set", { key: row.modelData.key, value: value })
+                            }
                             Repeater {
                                 model: row.modelData.widget === "color" ? row.modelData.choices : []
                                 delegate: Rectangle {
                                     id: swatch
                                     required property var modelData
+                                    objectName: "swatch_" + (modelData.value.length > 0 ? modelData.value : "none")
                                     readonly property bool current: row.value === modelData.value
                                     width: 30
                                     height: 30
                                     radius: 15
-                                    color: modelData.value
+                                    color: modelData.value === "system" ? Theme.system.accent
+                                         : modelData.value.length === 0 ? Theme.basePalette.window
+                                         : modelData.value
                                     border.width: current ? 3 : 1
-                                    border.color: current ? Theme.accent : Theme.track
+                                    border.color: current ? Theme.text : Theme.track
                                     Accessible.role: Accessible.RadioButton
                                     Accessible.name: modelData.title
-                                    HoverHandler { id: swatchHover }
-                                    TapHandler {
-                                        onTapped: dialog.actions.trigger("settings.set", { key: row.modelData.key, value: swatch.modelData.value })
+                                    // The system's: an "A" for automatic.
+                                    Text {
+                                        visible: swatch.modelData.value === "system"
+                                        anchors.centerIn: parent
+                                        text: "A"
+                                        color: Theme.luminance(swatch.color) > 0.18 ? "#0b0c0f" : "white"
+                                        font.pixelSize: 13
+                                        font.weight: Font.Bold
                                     }
+                                    // None: struck through.
+                                    Rectangle {
+                                        visible: swatch.modelData.value.length === 0
+                                        anchors.centerIn: parent
+                                        width: parent.width - 8
+                                        height: 2
+                                        rotation: -45
+                                        color: Theme.textMuted
+                                    }
+                                    HoverHandler { id: swatchHover; cursorShape: Qt.PointingHandCursor }
+                                    TapHandler { onTapped: swatches.set(swatch.modelData.value) }
                                     ToolTip.visible: swatchHover.hovered
                                     ToolTip.text: modelData.title
                                     ToolTip.delay: 400
+                                }
+                            }
+                            // The user's own colour.
+                            Rectangle {
+                                id: ownSwatch
+                                objectName: "swatch_own"
+                                visible: row.modelData.anyColor === true
+                                width: 30
+                                height: 30
+                                radius: 15
+                                border.width: swatches.own ? 3 : 0
+                                border.color: Theme.text
+                                color: swatches.own ? row.value : "transparent"
+                                gradient: swatches.own ? null : rainbow
+                                Gradient {
+                                    id: rainbow
+                                    orientation: Gradient.Horizontal
+                                    GradientStop { position: 0.0; color: "#ff5f5f" }
+                                    GradientStop { position: 0.33; color: "#ffd45f" }
+                                    GradientStop { position: 0.66; color: "#5fd4ff" }
+                                    GradientStop { position: 1.0; color: "#c85fff" }
+                                }
+                                Text {
+                                    visible: !swatches.own
+                                    anchors.centerIn: parent
+                                    text: "+"
+                                    color: "#0b0c0f"
+                                    font.pixelSize: 18
+                                    font.weight: Font.Bold
+                                }
+                                Accessible.role: Accessible.Button
+                                Accessible.name: qsTr("Your own colour")
+                                HoverHandler { id: ownHover; cursorShape: Qt.PointingHandCursor }
+                                TapHandler { onTapped: ownPicker.open() }
+                                ToolTip.visible: ownHover.hovered
+                                ToolTip.text: qsTr("Your own colour")
+                                ToolTip.delay: 400
+                                ColorPicker {
+                                    id: ownPicker
+                                    objectName: "colorPicker"
+                                    y: ownSwatch.height + 6
+                                    value: swatches.own ? row.value
+                                         : row.value === "system" ? Theme.system.accent
+                                         : row.value.length > 0 ? row.value : "#3f6fd8"
+                                    onPicked: hex => swatches.set(hex)
                                 }
                             }
                         }

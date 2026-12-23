@@ -25,6 +25,9 @@ inline const QString kExcludedProviders = QStringLiteral("subtitles.excludedProv
 inline const QString kThumbnails = QStringLiteral("playback.thumbnails");
 inline const QString kResume = QStringLiteral("playback.resume");
 inline const QString kUiLanguage = QStringLiteral("ui.language");
+inline const QString kTheme = QStringLiteral("appearance.theme");
+inline const QString kAccent = QStringLiteral("appearance.accent");
+inline const QString kTint = QStringLiteral("appearance.tint");
 inline const QString kReopenLast = QStringLiteral("playback.reopenLast");
 inline const QString kStayOnTop = QStringLiteral("interface.stayOnTop");
 inline const QString kWindowFrame = QStringLiteral("interface.windowFrame");
@@ -71,6 +74,9 @@ struct SettingDef
     // How Options shows it, when not the plain control of its type:
     // "color" (choices are #rrggbb swatches), "font" (the system's fonts).
     QString widget;
+    // "color" only: any #rrggbb is valid too, not just the choices (the
+    // user picks their own).
+    bool anyColor = false;
     QVariant step;  // numbers: slider step
     QString unit;   // numbers: shown after the value ("%")
 

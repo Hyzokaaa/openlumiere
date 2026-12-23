@@ -34,7 +34,7 @@ MenuItem {
 
     background: Rectangle {
         radius: 6
-        color: item.highlighted ? "#2a2d34" : "transparent"
+        color: item.highlighted ? Theme.selected : "transparent"
     }
 
     indicator: Item {

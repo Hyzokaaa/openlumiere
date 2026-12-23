@@ -38,7 +38,7 @@ Item {
         anchors { left: parent.left; right: parent.right; top: parent.top }
         height: 72
         gradient: Gradient {
-            GradientStop { position: 0; color: "#cc0b0c0f" }
+            GradientStop { position: 0; color: Qt.rgba(Theme.window.r, Theme.window.g, Theme.window.b, 0.8) }
             GradientStop { position: 1; color: "transparent" }
         }
     }

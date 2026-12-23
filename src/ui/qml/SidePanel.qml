@@ -87,7 +87,7 @@ Rectangle {
         implicitWidth: chipText.implicitWidth + 18
         implicitHeight: chipText.implicitHeight + 8
         radius: height / 2
-        color: site.excluded ? "transparent" : good ? "#1c2a27" : bad ? "#2e2318" : Theme.hover
+        color: site.excluded ? "transparent" : good ? Theme.accentSoft : bad ? "#2e2318" : Theme.hover
         border.color: site.excluded ? Theme.track : "transparent"
         ToolTip.visible: chipHover.hovered
         ToolTip.text: site.excluded ? qsTr("Left out. Tap to search it again.")
@@ -100,7 +100,7 @@ Rectangle {
             anchors.centerIn: parent
             font.pixelSize: Theme.smallFontSize
             font.strikeout: chip.site.excluded
-            color: chip.site.excluded ? Theme.textMuted : chip.good ? "#7ee2cf" : chip.bad ? "#f4b77a" : Theme.textDim
+            color: chip.site.excluded ? Theme.textMuted : chip.good ? Qt.lighter(Theme.accent, 1.25) : chip.bad ? "#f4b77a" : Theme.textDim
             text: chip.site.name + " · " + (chip.site.excluded ? qsTr("left out") : ({
                 "searching": qsTr("searching…"),
                 "done": String(chip.site.count),
