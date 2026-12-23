@@ -525,6 +525,30 @@
       <translation>Rosa</translation>
     </message>
     <message>
+      <source>Panel opacity</source>
+      <translation>Opacidad de los paneles</translation>
+    </message>
+    <message>
+      <source>Below 100 %, the video fills the window and the controls and side panel float over it, letting it show through.</source>
+      <translation>Por debajo del 100 %, el vídeo ocupa toda la ventana y los controles y el panel lateral flotan encima, dejándolo ver a través.</translation>
+    </message>
+    <message>
+      <source>opacity, transparency, transparent, see-through, glass, panels, control bar, translucent</source>
+      <translation>opacidad, transparencia, transparente, translúcido, cristal, paneles, barra de controles</translation>
+    </message>
+    <message>
+      <source>Blur what is behind the panels</source>
+      <translation>Desenfocar lo que hay detrás de los paneles</translation>
+    </message>
+    <message>
+      <source>Like frosted glass: the video shows through, and the text stays easy to read. Only with see-through panels.</source>
+      <translation>Como un cristal esmerilado: el vídeo se ve a través y el texto se sigue leyendo bien. Solo con paneles transparentes.</translation>
+    </message>
+    <message>
+      <source>blur, frosted glass, glass, acrylic, transparency, panels</source>
+      <translation>desenfoque, cristal esmerilado, cristal, acrílico, transparencia, paneles</translation>
+    </message>
+    <message>
       <source>Stay on top</source>
       <translation>Siempre encima</translation>
     </message>

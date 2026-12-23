@@ -23,7 +23,7 @@ Rectangle {
     readonly property bool busy: hover.hovered
     signal contextMenuRequested()
 
-    color: Theme.bar
+    color: Theme.glass(Theme.bar)
     implicitHeight: column.implicitHeight + 22
 
     Rectangle {

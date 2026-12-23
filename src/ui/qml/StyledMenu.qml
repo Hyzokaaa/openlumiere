@@ -19,7 +19,7 @@ Menu {
     background: Rectangle {
         implicitWidth: 220
         radius: 10
-        color: Theme.menu
+        color: Theme.menuGlass(Theme.menu)
         border.color: Theme.track
     }
 

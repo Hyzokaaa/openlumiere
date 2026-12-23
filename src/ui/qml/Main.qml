@@ -5,6 +5,7 @@ import QtCore
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Dialogs
+import QtQuick.Effects
 import QtQuick.Window
 import OpenLumiere.Vm
 import OpenLumiere.Video
@@ -96,6 +97,8 @@ Window {
                                       controlBar.busy, contextMenu.visible, empty, shell.fullscreen, resizeEdges.topHovered,
                                       content.height, touchShown]
     onBarInputsChanged: updateBars()
+    // The bar and the panel float over the video (instead of beside it).
+    readonly property bool overVideo: shell.fullscreen || Theme.translucent
     readonly property bool panelShown: panelOpen && (!shell.fullscreen || panelBusy || panelPeek
                                         || (pointerActive && pointerPos.x >= content.width - sidePanel.width - revealMargin))
     // The cursor shows while it moves.
@@ -189,9 +192,10 @@ Window {
             anchors {
                 left: parent.left
                 top: parent.top
-                // Fullscreen: the panel floats over the video instead.
-                right: root.panelOpen && !root.shell.fullscreen ? sidePanel.left : parent.right
-                bottom: root.shell.fullscreen ? parent.bottom : controlBar.top
+                // Fullscreen, or see-through panels: they float over the
+                // video instead.
+                right: root.panelOpen && !root.overVideo ? sidePanel.left : parent.right
+                bottom: root.overVideo ? parent.bottom : controlBar.top
             }
             clip: true
 
@@ -202,7 +206,7 @@ Window {
                     backend: root.player.engine
                     // Fullscreen: the bar floats over the video while shown,
                     // so subtitles rise above it and drop back when it hides.
-                    bottomInset: root.shell.fullscreen && root.bottomShown ? controlBar.height : 0
+                    bottomInset: root.overVideo && root.bottomShown ? controlBar.height : 0
                 }
             }
 
@@ -240,9 +244,20 @@ Window {
                 onMenuRequested: at => contextMenu.popup(this, at.x, at.y)
             }
 
+            // The part of the video nothing covers: the panel and the bar
+            // float over it when they are see-through or in fullscreen.
+            // Messages and cards go here, never under them.
+            Item {
+                id: clearArea
+                objectName: "clearArea"
+                anchors.fill: parent
+                anchors.rightMargin: root.overVideo && root.panelShown ? sidePanel.width : 0
+                anchors.bottomMargin: root.overVideo && root.bottomShown ? controlBar.height : 0
+            }
+
             // Nothing loaded: how to start.
             Column {
-                anchors.centerIn: parent
+                anchors.centerIn: clearArea
                 visible: root.empty && root.cycles === 0
                 spacing: 14
 
@@ -261,7 +276,7 @@ Window {
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    width: Math.min(implicitWidth, videoArea.width - 48)
+                    width: Math.min(implicitWidth, clearArea.width - 48)
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
                     text: root.player.error.length > 0 ? root.player.error
@@ -320,7 +335,7 @@ Window {
                 id: updatePrompt
                 objectName: "updatePrompt"
                 z: 3
-                anchors { right: parent.right; top: parent.top; margins: 20; topMargin: 56 }
+                anchors { right: clearArea.right; top: clearArea.top; margins: 20; topMargin: 56 }
                 actions: root.actions
                 updates: root.updates
             }
@@ -330,7 +345,7 @@ Window {
                 id: osdBox
                 // Below the title line, so a long message never covers it;
                 // below the update prompt when it shows.
-                anchors { right: parent.right; top: parent.top; margins: 20
+                anchors { right: clearArea.right; top: clearArea.top; margins: 20
                           topMargin: updatePrompt.visible ? 56 + updatePrompt.height + 12 : 56 }
                 width: osdText.implicitWidth + 28
                 height: osdText.implicitHeight + 16
@@ -349,6 +364,43 @@ Window {
                 }
             }
         }
+
+        // Frosted glass: the video behind the bar and the panel, blurred.
+        // Only while they are see-through and shown.
+        ShaderEffectSource {
+            id: videoTexture
+            sourceItem: surfaceLoader.item
+            live: true
+            visible: false
+            recursive: false
+            // Rendered only while a backdrop uses it.
+            enabled: barGlass.visible || panelGlass.visible
+            hideSource: false
+        }
+        component Backdrop: Item {
+            id: backdrop
+            required property Item panel
+            x: panel.x
+            y: panel.y
+            width: panel.width
+            height: panel.height
+            opacity: panel.opacity
+            visible: Theme.blur && panel.visible && surfaceLoader.item !== null && root.player.hasMedia
+            clip: true
+            MultiEffect {
+                source: videoTexture
+                x: videoArea.x - backdrop.x
+                y: videoArea.y - backdrop.y
+                width: videoArea.width
+                height: videoArea.height
+                blurEnabled: true
+                blur: 1.0
+                blurMax: 48
+                autoPaddingEnabled: false
+            }
+        }
+        Backdrop { id: barGlass; objectName: "barGlass"; panel: controlBar }
+        Backdrop { id: panelGlass; objectName: "panelGlass"; panel: sidePanel }
 
         TitleBar {
             id: titleBar

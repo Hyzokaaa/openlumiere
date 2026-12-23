@@ -58,6 +58,21 @@ Item {
             compare(Theme.accent, Theme.system.accent)
         }
 
+        function test_seeThroughPanels() {
+            verify(!Theme.translucent)
+            verify(!Theme.blur)
+            compare(Theme.glass(Theme.bar).a, 1)
+            fakeSettings.set("appearance.panelOpacity", 60)
+            verify(Theme.translucent)
+            verify(Theme.blur) // on by default
+            fuzzyCompare(Theme.glass(Theme.bar).a, 0.6, 0.01)
+            fuzzyCompare(Theme.menuGlass(Theme.menu).a, 0.85, 0.01) // menus stay readable
+            fakeSettings.set("appearance.panelBlur", false)
+            verify(!Theme.blur)
+            fakeSettings.set("appearance.panelOpacity", 10) // never below 40 %
+            fuzzyCompare(Theme.panelOpacity, 0.4, 0.001)
+        }
+
         function test_tintKeepsTheBackgroundsDark() {
             const plain = Theme.panel.toString() // a colour read is live: keep its text
             fakeSettings.set("appearance.tint", "#3f6fd8")

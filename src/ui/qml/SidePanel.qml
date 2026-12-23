@@ -19,7 +19,7 @@ Rectangle {
 
     readonly property bool showingSubtitles: shell.panel === ShellVm.Subtitles
 
-    color: Theme.panel
+    color: Theme.glass(Theme.panel)
 
     Rectangle {
         anchors { left: parent.left; top: parent.top; bottom: parent.bottom }

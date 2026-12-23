@@ -78,6 +78,10 @@ private Q_SLOTS:
         for (const QString bad : {QStringLiteral("blue"), QStringLiteral("#12345"), QStringLiteral("#1234567"),
                                   QStringLiteral("12345g")})
             QCOMPARE(store.set(settings::kAccent, bad).error().code, Error::Code::InvalidArgument);
+        // See-through panels: 40 % to 100 %.
+        QVERIFY(store.set(settings::kPanelOpacity, 70));
+        QCOMPARE(store.set(settings::kPanelOpacity, 20).error().code, Error::Code::InvalidArgument);
+        QVERIFY(store.boolValue(settings::kPanelBlur));
         // Only colour settings take any colour.
         QCOMPARE(store.set(settings::kTheme, QStringLiteral("#123456")).error().code, Error::Code::InvalidArgument);
         QCOMPARE(store.set(settings::kSubtitleBorder, QStringLiteral("#123456")).error().code, Error::Code::InvalidArgument);

@@ -525,6 +525,30 @@
       <translation>Rose</translation>
     </message>
     <message>
+      <source>Panel opacity</source>
+      <translation>Panel opacity</translation>
+    </message>
+    <message>
+      <source>Below 100 %, the video fills the window and the controls and side panel float over it, letting it show through.</source>
+      <translation>Below 100 %, the video fills the window and the controls and side panel float over it, letting it show through.</translation>
+    </message>
+    <message>
+      <source>opacity, transparency, transparent, see-through, glass, panels, control bar, translucent</source>
+      <translation>opacity, transparency, transparent, see-through, glass, panels, control bar, translucent</translation>
+    </message>
+    <message>
+      <source>Blur what is behind the panels</source>
+      <translation>Blur what is behind the panels</translation>
+    </message>
+    <message>
+      <source>Like frosted glass: the video shows through, and the text stays easy to read. Only with see-through panels.</source>
+      <translation>Like frosted glass: the video shows through, and the text stays easy to read. Only with see-through panels.</translation>
+    </message>
+    <message>
+      <source>blur, frosted glass, glass, acrylic, transparency, panels</source>
+      <translation>blur, frosted glass, glass, acrylic, transparency, panels</translation>
+    </message>
+    <message>
       <source>Stay on top</source>
       <translation>Stay on top</translation>
     </message>

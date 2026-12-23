@@ -25,6 +25,16 @@ QtObject {
     readonly property string base: setting("appearance.theme", "dark")
     readonly property string accentSetting: setting("appearance.accent", "#2dd4bf")
     readonly property string tintSetting: setting("appearance.tint", "")
+    // Panels that float over the video: 0.4..1. Below 1 the video fills the
+    // window under them.
+    readonly property real panelOpacity: Math.max(0.4, Math.min(1, setting("appearance.panelOpacity", 100) / 100))
+    readonly property bool translucent: panelOpacity < 0.999
+    readonly property bool blur: translucent && setting("appearance.panelBlur", true) === true
+
+    // A panel's background at the chosen opacity. Menus never go below 85 %:
+    // they may open over anything.
+    function glass(c) { return Qt.rgba(c.r, c.g, c.b, panelOpacity) }
+    function menuGlass(c) { return Qt.rgba(c.r, c.g, c.b, Math.max(0.85, panelOpacity)) }
 
     readonly property SystemPalette system: SystemPalette { colorGroup: SystemPalette.Active }
 
