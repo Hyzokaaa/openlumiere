@@ -48,6 +48,12 @@ public:
 // Reads the answer of GitHub's "list releases" API.
 Result<QList<ReleaseInfo>> parseGitHubReleases(const QByteArray &json);
 
+// Reads GitHub's public releases feed (releases.atom): the fallback when
+// the API refuses (it allows 60 requests an hour per address, and many
+// people may share one). It names no files: these are the ones CI
+// publishes, under the names it gives them. Drafts never appear in it.
+Result<QList<ReleaseInfo>> parseGitHubReleasesAtom(const QByteArray &xml);
+
 // The SHA-256 (lowercase hex) that a SHA256SUMS file ("<hash>  <name>" per
 // line) gives for `fileName`, if any.
 std::optional<QByteArray> checksumFor(const QByteArray &sums, const QString &fileName);

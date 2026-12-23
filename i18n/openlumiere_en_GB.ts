@@ -433,6 +433,98 @@
       <translation>Same as the system</translation>
     </message>
     <message>
+      <source>Theme</source>
+      <translation>Theme</translation>
+    </message>
+    <message>
+      <source>Pure black blends the panels with the video in the dark; graphite is lighter, for a lit room.</source>
+      <translation>Pure black blends the panels with the video in the dark; graphite is lighter, for a lit room.</translation>
+    </message>
+    <message>
+      <source>theme, dark, black, oled, graphite, grey, look, appearance, skin</source>
+      <translation>theme, dark, black, oled, graphite, grey, look, appearance, skin</translation>
+    </message>
+    <message>
+      <source>Dark</source>
+      <translation>Dark</translation>
+    </message>
+    <message>
+      <source>Pure black</source>
+      <translation>Pure black</translation>
+    </message>
+    <message>
+      <source>Graphite</source>
+      <translation>Graphite</translation>
+    </message>
+    <message>
+      <source>Accent colour</source>
+      <translation>Accent colour</translation>
+    </message>
+    <message>
+      <source>Buttons, the progress bar and what is selected.</source>
+      <translation>Buttons, the progress bar and what is selected.</translation>
+    </message>
+    <message>
+      <source>accent, colour, color, highlight, theme, system colour</source>
+      <translation>accent, colour, color, highlight, theme, system colour</translation>
+    </message>
+    <message>
+      <source>Turquoise</source>
+      <translation>Turquoise</translation>
+    </message>
+    <message>
+      <source>Blue</source>
+      <translation>Blue</translation>
+    </message>
+    <message>
+      <source>Violet</source>
+      <translation>Violet</translation>
+    </message>
+    <message>
+      <source>Pink</source>
+      <translation>Pink</translation>
+    </message>
+    <message>
+      <source>Red</source>
+      <translation>Red</translation>
+    </message>
+    <message>
+      <source>Orange</source>
+      <translation>Orange</translation>
+    </message>
+    <message>
+      <source>Amber</source>
+      <translation>Amber</translation>
+    </message>
+    <message>
+      <source>Green</source>
+      <translation>Green</translation>
+    </message>
+    <message>
+      <source>Background tint</source>
+      <translation>Background tint</translation>
+    </message>
+    <message>
+      <source>A touch of colour in the panels and menus; they stay dark.</source>
+      <translation>A touch of colour in the panels and menus; they stay dark.</translation>
+    </message>
+    <message>
+      <source>tint, background, colour, color, hue, warm, cool, theme</source>
+      <translation>tint, background, colour, color, hue, warm, cool, theme</translation>
+    </message>
+    <message>
+      <source>None</source>
+      <translation>None</translation>
+    </message>
+    <message>
+      <source>Warm</source>
+      <translation>Warm</translation>
+    </message>
+    <message>
+      <source>Rose</source>
+      <translation>Rose</translation>
+    </message>
+    <message>
       <source>Stay on top</source>
       <translation>Stay on top</translation>
     </message>
@@ -553,10 +645,6 @@
       <translation>subtitles, language, captions, fallback, second, alternative</translation>
     </message>
     <message>
-      <source>None</source>
-      <translation>None</translation>
-    </message>
-    <message>
       <source>Hardware decoding</source>
       <translation>Hardware decoding</translation>
     </message>
@@ -627,10 +715,6 @@
     <message>
       <source>Light green</source>
       <translation>Light green</translation>
-    </message>
-    <message>
-      <source>Pink</source>
-      <translation>Pink</translation>
     </message>
     <message>
       <source>Grey</source>
@@ -783,6 +867,10 @@
     <message>
       <source>Interface</source>
       <translation>Interface</translation>
+    </message>
+    <message>
+      <source>Appearance</source>
+      <translation>Appearance</translation>
     </message>
     <message>
       <source>Playback</source>
@@ -1295,8 +1383,8 @@
       <translation>Checking for updates…</translation>
     </message>
     <message>
-      <source>Could not check for updates</source>
-      <translation>Could not check for updates</translation>
+      <source>Could not check for updates. OpenLumière will try again in a while.</source>
+      <translation>Could not check for updates. OpenLumière will try again in a while.</translation>
     </message>
     <message>
       <source>OpenLumière is up to date</source>
@@ -1337,6 +1425,13 @@
     <message>
       <source>Skip this version</source>
       <translation>Skip this version</translation>
+    </message>
+  </context>
+  <context>
+    <name>ColorPicker</name>
+    <message>
+      <source>Done</source>
+      <translation>Done</translation>
     </message>
   </context>
   <context>
@@ -1739,6 +1834,10 @@
     <message>
       <source>You have version %1</source>
       <translation>You have version %1</translation>
+    </message>
+    <message>
+      <source>Your own colour</source>
+      <translation>Your own colour</translation>
     </message>
     <message>
       <source>Default</source>

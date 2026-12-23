@@ -183,8 +183,10 @@ void UpdateChecker::check(bool manual)
         Q_EMIT changed();
         if (!releases) {
             qCInfo(lcUpdates).noquote() << "check failed:" << releases.error().message;
+            // Sooner than tomorrow: what failed is often over within the hour.
+            m_timer.start(kRetryAfterFailureMs);
             if (manual)
-                m_osd->show(tr("Could not check for updates"));
+                m_osd->show(tr("Could not check for updates. OpenLumière will try again in a while."));
             return;
         }
         if (!manual && !enabled())

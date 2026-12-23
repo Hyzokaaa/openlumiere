@@ -82,6 +82,61 @@ private Q_SLOTS:
         QVERIFY(!parseGitHubReleases("<html>"));
     }
 
+    void readsGitHubReleasesFeed()
+    {
+        // Fallback when the API refuses: the public feed, files by their names.
+        const QByteArray xml =
+            "<?xml version='1.0' encoding='UTF-8'?>\n"
+            "<feed xmlns='http://www.w3.org/2005/Atom' xml:lang='en-US'>\n"
+            "  <id>tag:github.com,2008:https://github.com/Hyzokaaa/openlumiere/releases</id>\n"
+            "  <link type='text/html' rel='alternate' href='https://github.com/Hyzokaaa/openlumiere/releases'/>\n"
+            "  <title>Release notes from openlumiere</title>\n"
+            "  <entry>\n"
+            "    <id>tag:github.com,2008:Repository/1/v0.1.0-beta.6</id>\n"
+            "    <link rel='alternate' type='text/html' href='https://github.com/Hyzokaaa/openlumiere/releases/tag/v0.1.0-beta.6'/>\n"
+            "    <title>OpenLumière 0.1.0-beta.6</title>\n"
+            "    <content type='html'>&lt;h3&gt;English&lt;/h3&gt;</content>\n"
+            "  </entry>\n"
+            "  <entry>\n"
+            "    <link rel='alternate' type='text/html' href='https://github.com/Hyzokaaa/openlumiere/releases/tag/experimental'/>\n"
+            "    <title>OpenLumière 0.1.0-beta.6+dev.120</title>\n"
+            "  </entry>\n"
+            "  <entry>\n"
+            "    <link rel='alternate' type='text/html' href='https://github.com/Hyzokaaa/openlumiere/releases/tag/v1.0.0'/>\n"
+            "    <title>OpenLumière 1.0.0</title>\n"
+            "  </entry>\n"
+            "  <entry>\n"
+            "    <link rel='alternate' type='text/html' href='https://evil.example/releases/tag/v9.0.0'/>\n"
+            "    <title>OpenLumière 9.0.0</title>\n"
+            "  </entry>\n"
+            "</feed>\n";
+        const auto releases = parseGitHubReleasesAtom(xml);
+        QVERIFY(releases);
+        QCOMPARE(releases->size(), 3); // not the foreign page
+        const ReleaseInfo &beta = releases->at(0);
+        QCOMPARE(beta.tag, QStringLiteral("v0.1.0-beta.6"));
+        QCOMPARE(beta.name, QStringLiteral("OpenLumière 0.1.0-beta.6"));
+        QCOMPARE(beta.pageUrl, QStringLiteral("https://github.com/Hyzokaaa/openlumiere/releases/tag/v0.1.0-beta.6"));
+        QVERIFY(beta.prerelease);
+        QVERIFY(beta.assets.contains(ReleaseAsset{
+            QStringLiteral("OpenLumiere-0.1.0-beta.6-windows-x64-setup.exe"),
+            QStringLiteral("https://github.com/Hyzokaaa/openlumiere/releases/download/v0.1.0-beta.6/OpenLumiere-0.1.0-beta.6-windows-x64-setup.exe")}));
+        QVERIFY(beta.assets.contains(ReleaseAsset{
+            QStringLiteral("SHA256SUMS"),
+            QStringLiteral("https://github.com/Hyzokaaa/openlumiere/releases/download/v0.1.0-beta.6/SHA256SUMS")}));
+        // The experimental build: its version in the title, files without it.
+        QCOMPARE(releases->at(1).tag, QStringLiteral("experimental"));
+        QCOMPARE(releases->at(1).name, QStringLiteral("OpenLumière 0.1.0-beta.6+dev.120"));
+        QVERIFY(releases->at(1).prerelease);
+        QVERIFY(releases->at(1).assets.contains(ReleaseAsset{
+            QStringLiteral("OpenLumiere-windows-x64.zip"),
+            QStringLiteral("https://github.com/Hyzokaaa/openlumiere/releases/download/experimental/OpenLumiere-windows-x64.zip")}));
+        QVERIFY(!releases->at(2).prerelease);
+
+        QVERIFY(!parseGitHubReleasesAtom("<html><body>rate limited</body></html>"));
+        QVERIFY(!parseGitHubReleasesAtom("not xml"));
+    }
+
     void readsChecksumLists()
     {
         const QByteArray sums =

@@ -136,7 +136,19 @@ private Q_SLOTS:
         m_feed.answer = fail(Error::Code::Unknown, QStringLiteral("offline"));
         QVERIFY(m_actions->trigger(QStringLiteral("updates.check")));
         QTRY_COMPARE(m_messages.size(), 4);
-        QCOMPARE(m_messages.last(), QStringLiteral("Could not check for updates"));
+        QCOMPARE(m_messages.last(), QStringLiteral("Could not check for updates. OpenLumière will try again in a while."));
+    }
+
+    void failedCheckIsTriedAgainSooner()
+    {
+        m_feed.answer = fail(Error::Code::Unknown, QStringLiteral("403 rate limit"));
+        make(QStringLiteral("0.1.0-beta.1"));
+        m_checker->start(0);
+        QTRY_VERIFY(m_feed.requests > 0 && !m_checker->checking());
+        QVERIFY(m_checker->checkFailed());
+        QVERIFY(m_checker->nextCheckMs() > 0);
+        QVERIFY(m_checker->nextCheckMs() <= UpdateChecker::kRetryAfterFailureMs);
+        QVERIFY(m_messages.isEmpty()); // automatic: nothing on screen
     }
 
     void turnedOffMeansNoRequests()

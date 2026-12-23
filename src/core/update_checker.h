@@ -44,6 +44,8 @@ class UpdateChecker final : public QObject
 public:
     static constexpr int kStartDelayMs = 5000;
     static constexpr int kIntervalMs = 24 * 60 * 60 * 1000;
+    // After a check that failed (offline, GitHub refusing for a while).
+    static constexpr int kRetryAfterFailureMs = 60 * 60 * 1000;
 
     // Waiting: the release is out but not yet installable from here; it is
     // tried again by itself every kPublishRetryMs, kPublishRetries times.
@@ -60,6 +62,8 @@ public:
 
     // Schedules the automatic checks (when the setting allows them).
     void start(int firstDelayMs = kStartDelayMs);
+    // When the next automatic check is due, in ms; -1 if none is.
+    int nextCheckMs() const { return m_timer.isActive() ? m_timer.remainingTime() : -1; }
     // Tests wait less for a release to be published.
     void setPublishRetryInterval(int ms) { m_retry.setInterval(ms); }
 
