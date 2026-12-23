@@ -110,6 +110,28 @@ private Q_SLOTS:
         QCOMPARE(store.cycle(QStringLiteral("no.such.key")).error().code, Error::Code::InvalidArgument);
     }
 
+    void olderVersionsKeepWhatTheyDoNotKnow()
+    {
+        // A file written by a newer version: a setting this one lacks, and a
+        // value it cannot read. Both survive this version saving.
+        SettingsStore store;
+        const auto warnings = store.loadJson(
+            R"({"schemaVersion":2,"settings":{"future.setting":{"a":1},"audio.volume":40,"video.hwdec":"future-decoder"}})");
+        QVERIFY(warnings);
+        QCOMPARE(warnings->size(), 2);
+        QCOMPARE(store.doubleValue(settings::kVolume), 40.0);
+        QCOMPARE(store.stringValue(settings::kHwdec), QStringLiteral("auto-safe")); // its default, meanwhile
+        QVERIFY(store.set(settings::kVolume, 55.0));
+        const QJsonObject saved = QJsonDocument::fromJson(store.toJson()).object().value(QStringLiteral("settings")).toObject();
+        QCOMPARE(saved.value(QStringLiteral("future.setting")).toObject().value(QStringLiteral("a")).toInt(), 1);
+        QCOMPARE(saved.value(QStringLiteral("video.hwdec")).toString(), QStringLiteral("future-decoder"));
+        QCOMPARE(saved.value(settings::kVolume).toDouble(), 55.0);
+        // Once the user chooses that setting here, their choice is saved.
+        QVERIFY(store.set(settings::kHwdec, QStringLiteral("no")));
+        const QJsonObject again = QJsonDocument::fromJson(store.toJson()).object().value(QStringLiteral("settings")).toObject();
+        QCOMPARE(again.value(QStringLiteral("video.hwdec")).toString(), QStringLiteral("no"));
+    }
+
     void changedOnlyOnRealChanges()
     {
         SettingsStore store;

@@ -42,6 +42,7 @@ Result<void> SettingsStore::set(const QString &key, const QVariant &value)
     auto checked = m_schema.validate(key, value);
     if (!checked)
         return std::unexpected(checked.error());
+    m_kept.remove(key); // the user's choice now
     if (m_values.value(key) == *checked)
         return {};
     m_values.insert(key, *checked);
@@ -91,11 +92,14 @@ Result<QStringList> SettingsStore::loadJson(const QByteArray &json)
     QStringList warnings;
     for (auto it = stored.begin(); it != stored.end(); ++it) {
         if (!m_schema.find(it.key())) {
-            warnings << QStringLiteral("unknown setting %1 ignored").arg(it.key());
+            warnings << QStringLiteral("unknown setting %1 kept for the version that knows it").arg(it.key());
+            m_kept.insert(it.key(), it.value());
             continue;
         }
-        if (auto r = set(it.key(), it.value().toVariant()); !r)
-            warnings << r.error().message + QStringLiteral(" (default kept)");
+        if (auto r = set(it.key(), it.value().toVariant()); !r) {
+            warnings << r.error().message + QStringLiteral(" (default used, the value kept)");
+            m_kept.insert(it.key(), it.value());
+        }
     }
     return warnings;
 }
@@ -183,9 +187,10 @@ Result<void> SettingsStore::registerInto(ActionRegistry &registry, Osd *osd)
 
 QByteArray SettingsStore::toJson() const
 {
-    QJsonObject values;
+    QJsonObject values = m_kept;
     for (const SettingDef &def : m_schema.all())
-        values.insert(def.key, QJsonValue::fromVariant(m_values.value(def.key)));
+        if (!m_kept.contains(def.key))
+            values.insert(def.key, QJsonValue::fromVariant(m_values.value(def.key)));
     QJsonObject root;
     root.insert(kVersionKey, SettingsSchema::kVersion);
     root.insert(kValuesKey, values);

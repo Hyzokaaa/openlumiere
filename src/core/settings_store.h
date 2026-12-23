@@ -67,6 +67,10 @@ private:
 
     const SettingsSchema &m_schema;
     QVariantMap m_values; // every schema key, always
+    // What the file had that this version cannot use: settings of a newer
+    // version, values it does not know. Written back unchanged, so running
+    // an older version never loses them (unless the user sets that key).
+    QJsonObject m_kept;
 };
 
 } // namespace ol
