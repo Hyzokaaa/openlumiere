@@ -135,5 +135,19 @@ jobs:
           path: site
           # Also where the next run starts if its cache is gone.
           retention-days: 30
+      # GitHub may take a moment to list what was just uploaded, and
+      # deploy-pages fails at once if it is not there yet ("No artifacts
+      # named github-pages").
+      - name: Wait for the site to be listed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          api="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages"
+          for i in $(seq 1 24); do
+            n=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "$api" | python3 -c 'import json, sys; print(json.load(sys.stdin)["total_count"])' || echo 0)
+            [ "$n" -ge 1 ] && { echo "listed after $i tries"; exit 0; }
+            sleep 5
+          done
+          echo "not listed after 2 minutes; trying anyway"
       - id: deploy
         uses: actions/deploy-pages@v4
