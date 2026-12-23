@@ -147,7 +147,8 @@ private Q_SLOTS:
         QTRY_VERIFY(m_feed.requests > 0 && !m_checker->checking());
         QVERIFY(m_checker->checkFailed());
         QVERIFY(m_checker->nextCheckMs() > 0);
-        QVERIFY(m_checker->nextCheckMs() <= UpdateChecker::kRetryAfterFailureMs);
+        // Long timers round to whole seconds: allow one.
+        QVERIFY(m_checker->nextCheckMs() <= UpdateChecker::kRetryAfterFailureMs + 1000);
         QVERIFY(m_messages.isEmpty()); // automatic: nothing on screen
     }
 
