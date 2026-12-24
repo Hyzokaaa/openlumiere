@@ -529,8 +529,8 @@
       <translation>Panel opacity</translation>
     </message>
     <message>
-      <source>Below 100 %, the video fills the window and the controls and side panel float over it, letting it show through.</source>
-      <translation>Below 100 %, the video fills the window and the controls and side panel float over it, letting it show through.</translation>
+      <source>Below 100 %, the controls and the side panel let the colours of the video show through. The picture is never covered, except in fullscreen, where they float over it.</source>
+      <translation>Below 100 %, the controls and the side panel let the colours of the video show through. The picture is never covered, except in fullscreen, where they float over it.</translation>
     </message>
     <message>
       <source>opacity, transparency, transparent, see-through, glass, panels, control bar, translucent</source>

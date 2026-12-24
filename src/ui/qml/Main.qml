@@ -98,7 +98,8 @@ Window {
                                       content.height, touchShown]
     onBarInputsChanged: updateBars()
     // The bar and the panel float over the video (instead of beside it).
-    readonly property bool overVideo: shell.fullscreen || Theme.translucent
+    // Only fullscreen: see-through panels never cover the picture.
+    readonly property bool overVideo: shell.fullscreen
     readonly property bool panelShown: panelOpen && (!shell.fullscreen || panelBusy || panelPeek
                                         || (pointerActive && pointerPos.x >= content.width - sidePanel.width - revealMargin))
     // The cursor shows while it moves.
@@ -192,8 +193,7 @@ Window {
             anchors {
                 left: parent.left
                 top: parent.top
-                // Fullscreen, or see-through panels: they float over the
-                // video instead.
+                // Fullscreen: they float over the video instead.
                 right: root.panelOpen && !root.overVideo ? sidePanel.left : parent.right
                 bottom: root.overVideo ? parent.bottom : controlBar.top
             }
@@ -365,8 +365,10 @@ Window {
             }
         }
 
-        // Frosted glass: the video behind the bar and the panel, blurred.
-        // Only while they are see-through and shown.
+        // Frosted glass behind the see-through bar and panel: the frame
+        // stretched over the whole window and blurred, so each panel glows
+        // with the colours of the scene next to it (in fullscreen, of what
+        // it covers). Only while they are see-through and shown.
         ShaderEffectSource {
             id: videoTexture
             sourceItem: surfaceLoader.item
@@ -389,10 +391,10 @@ Window {
             clip: true
             MultiEffect {
                 source: videoTexture
-                x: videoArea.x - backdrop.x
-                y: videoArea.y - backdrop.y
-                width: videoArea.width
-                height: videoArea.height
+                x: -backdrop.x
+                y: -backdrop.y
+                width: content.width
+                height: content.height
                 blurEnabled: true
                 blur: 1.0
                 blurMax: 48

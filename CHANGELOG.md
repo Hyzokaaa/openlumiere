@@ -7,7 +7,7 @@
 - Themes in Options › Appearance — dark, pure black or graphite
 - Pick the accent colour — eight of ours, your system's, or any colour you like
 - Tint the background — a touch of colour in the panels and menus, which stay dark
-- See-through panels — the video fills the window and the controls float over it, blurred behind like frosted glass
+- See-through panels — the controls and the side panel glow with the colours of the video, like frosted glass, without covering the picture
 
 #### Fixed
 - Checking for updates works even when GitHub limits how often it can be asked — common when many people share one internet connection; if it still fails, OpenLumière tries again within the hour
@@ -20,7 +20,7 @@
 - Temas en Opciones › Apariencia: oscuro, negro puro o grafito
 - Elige el color de acento: uno de nuestros ocho, el de tu sistema o el que quieras
 - Tiñe el fondo: un toque de color en los paneles y menús, que siguen siendo oscuros
-- Paneles transparentes: el vídeo ocupa toda la ventana y los controles flotan encima, con lo de detrás desenfocado como un cristal esmerilado
+- Paneles transparentes: los controles y el panel lateral se tiñen con los colores del vídeo, como un cristal esmerilado, sin tapar la imagen
 
 #### Corregido
 - Buscar actualizaciones funciona aunque GitHub limite las consultas, algo habitual cuando mucha gente comparte la misma conexión; si aun así falla, OpenLumière lo vuelve a intentar en menos de una hora

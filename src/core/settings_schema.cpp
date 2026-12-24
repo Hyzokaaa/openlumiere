@@ -150,7 +150,7 @@ const SettingsSchema &SettingsSchema::standard()
             .maximum = 100.0,
             .category = QStringLiteral("appearance"),
             .title = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Panel opacity")),
-            .description = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Below 100 %, the video fills the window and the controls and side panel float over it, letting it show through.")),
+            .description = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Below 100 %, the controls and the side panel let the colours of the video show through. The picture is never covered, except in fullscreen, where they float over it.")),
             .keywords = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "opacity, transparency, transparent, see-through, glass, panels, control bar, translucent")),
             .step = 5.0,
             .unit = QStringLiteral("%"),
