@@ -57,6 +57,8 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QPointer>
+
+#include <algorithm>
 #include <QProcess>
 #include <QStandardPaths>
 #include <QTranslator>
@@ -418,12 +420,21 @@ int main(int argc, char **argv)
     // Double click pauses on the video; on the title bar it maximizes.
     if (auto *video = window->findChild<QQuickItem *>(QStringLiteral("videoArea"))) {
         auto *titleBar = window->findChild<QQuickItem *>(QStringLiteral("titleBar"));
-        auto *panel = window->findChild<QQuickItem *>(QStringLiteral("sidePanel"));
-        input.setClickArea([video, titleBar, panel](QPointF pos, QEvent::Type type) {
+        // What may float over the video (fullscreen, see-through panels):
+        // clicks there are theirs.
+        QList<QPointer<QQuickItem>> over;
+        for (const char *name : {"sidePanel", "controlBar", "updatePrompt"})
+            over.append(window->findChild<QQuickItem *>(QLatin1String(name)));
+        auto *quickWindow = qobject_cast<QQuickWindow *>(window);
+        input.setClickArea([video, titleBar, over, quickWindow](QPointF pos, QEvent::Type type) {
+            // A menu or dialog is open: the click is for it (or closes it).
+            if (quickWindow && ol::hasOpenPopup(quickWindow))
+                return false;
             const bool onBar = titleBar && titleBar->isVisible() && titleBar->contains(titleBar->mapFromScene(pos));
-            // Fullscreen: the panel floats over the video.
-            const bool onPanel = panel && panel->isVisible() && panel->contains(panel->mapFromScene(pos));
-            const bool onVideo = !onPanel && video->contains(video->mapFromScene(pos));
+            const bool onTop = std::any_of(over.begin(), over.end(), [pos](const QPointer<QQuickItem> &item) {
+                return item && item->isVisible() && item->contains(item->mapFromScene(pos));
+            });
+            const bool onVideo = !onTop && video->contains(video->mapFromScene(pos));
             // Middle click anywhere on the picture or the bar; double click
             // on the bar is the bar's own (maximize).
             return type == QEvent::MouseButtonPress ? onVideo : (onVideo && !onBar);

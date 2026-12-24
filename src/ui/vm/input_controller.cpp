@@ -6,6 +6,7 @@
 #include "action_registry.h"
 
 #include <QGuiApplication>
+#include <QStyleHints>
 #include <QKeyEvent>
 #include <QLoggingCategory>
 #include <QMouseEvent>
@@ -99,6 +100,12 @@ std::optional<InputChord> InputController::chordFor(const QEvent *event)
     }
 }
 
+int InputController::doubleClickIntervalMs()
+{
+    const auto *gui = qobject_cast<const QGuiApplication *>(QCoreApplication::instance());
+    return gui ? gui->styleHints()->mouseDoubleClickInterval() : 400;
+}
+
 void InputController::startCapture()
 {
     m_capturing = true;
@@ -175,10 +182,19 @@ bool InputController::eventFilter(QObject *watched, QEvent *event)
         if (focus && (focus->inherits("QQuickTextInput") || focus->inherits("QQuickTextEdit")))
             return QObject::eventFilter(watched, event);
     }
-    // Mouse clicks count on the video (and title bar), not on buttons.
-    if ((event->type() == QEvent::MouseButtonDblClick || event->type() == QEvent::MouseButtonPress)
-        && m_clickArea && !m_clickArea(static_cast<const QMouseEvent *>(event)->position(), event->type()))
-        return QObject::eventFilter(watched, event);
+    // Mouse clicks count on the video (and title bar), not on buttons. A
+    // double click counts only when both clicks were there.
+    if ((event->type() == QEvent::MouseButtonDblClick || event->type() == QEvent::MouseButtonPress) && m_clickArea) {
+        const bool counts = m_clickArea(static_cast<const QMouseEvent *>(event)->position(), event->type());
+        if (!m_clock.isValid())
+            m_clock.start();
+        if (event->type() == QEvent::MouseButtonPress && !counts)
+            m_foreignPressAt = m_clock.elapsed();
+        const bool firstClickElsewhere = m_foreignPressAt >= 0
+            && m_clock.elapsed() - m_foreignPressAt <= doubleClickIntervalMs();
+        if (!counts || (event->type() == QEvent::MouseButtonDblClick && firstClickElsewhere))
+            return QObject::eventFilter(watched, event);
+    }
     std::optional<InputChord> chord;
     if (event->type() == QEvent::Wheel) {
         const auto *e = static_cast<const QWheelEvent *>(event);

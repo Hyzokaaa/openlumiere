@@ -119,6 +119,40 @@ private Q_SLOTS:
         QCOMPARE(activated, 1);
     }
 
+    void doubleClickNeedsBothClicksOnTheVideo()
+    {
+        // Double clicking a menu item: the first click picks it (and the menu
+        // closes), the second lands on the video. Not the video's.
+        ActionRegistry registry;
+        int activated = 0;
+        QVERIFY(registry.add({QStringLiteral("playback.activate"), {}, [&](const QVariant &) { ++activated; }, {}}));
+        const Keymap keymap = Keymap::defaults();
+        InputController input(&keymap, &registry);
+        QObject target;
+        bool menuOpen = true;
+        input.setClickArea([&](QPointF, QEvent::Type) { return !menuOpen; });
+
+        const auto event = [](QEvent::Type type) {
+            return QMouseEvent(type, QPointF(10, 10), QPointF(10, 10), Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+        };
+        QMouseEvent first = event(QEvent::MouseButtonPress);
+        QVERIFY(!input.eventFilter(&target, &first)); // on the menu
+        menuOpen = false;
+        QMouseEvent second = event(QEvent::MouseButtonPress);
+        QMouseEvent dbl = event(QEvent::MouseButtonDblClick);
+        input.eventFilter(&target, &second);
+        QVERIFY(!input.eventFilter(&target, &dbl));
+        QCOMPARE(activated, 0);
+
+        // Later, a real double click on the video.
+        QTest::qWait(InputController::doubleClickIntervalMs() + 50);
+        QMouseEvent again = event(QEvent::MouseButtonPress);
+        QMouseEvent dblAgain = event(QEvent::MouseButtonDblClick);
+        input.eventFilter(&target, &again);
+        QVERIFY(input.eventFilter(&target, &dblAgain));
+        QCOMPARE(activated, 1);
+    }
+
     void filterTriggersBoundActionsOnly()
     {
         ActionRegistry registry;

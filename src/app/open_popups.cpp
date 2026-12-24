@@ -19,7 +19,10 @@ bool hasOpenPopup(const QQuickWindow *window)
             continue;
         const auto popups = item->childItems();
         for (const QQuickItem *popup : popups) {
-            if (popup->isVisible())
+            // Tooltips are popups too, but they only show over what the
+            // pointer rests on: they take no clicks or wheel turns.
+            const QObject *owner = popup->parent();
+            if (popup->isVisible() && !(owner && owner->inherits("QQuickToolTip")))
                 return true;
         }
     }

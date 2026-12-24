@@ -9,6 +9,8 @@
 #include <QObject>
 #include <QPointF>
 
+#include <QElapsedTimer>
+
 #include <functional>
 #include <optional>
 
@@ -40,6 +42,9 @@ public:
     // not buttons. Gets the position and the event type.
     void setClickArea(std::function<bool(QPointF, QEvent::Type)> area) { m_clickArea = std::move(area); }
 
+    // The system's double click time (400 ms without a GUI application).
+    static int doubleClickIntervalMs();
+
     // Capture: the next key (not a lone modifier), wheel notch, double or
     // middle click is reported instead of acted on. Escape cancels.
     void startCapture();
@@ -57,6 +62,11 @@ private:
     bool m_capturing = false;
     std::function<bool(QPointF)> m_wheelPassThrough;
     std::function<bool(QPointF, QEvent::Type)> m_clickArea;
+    // When the last press outside the click area happened: a double click
+    // whose first click was there (a menu item, a button) is not the
+    // video's, even if its second click lands on the video.
+    QElapsedTimer m_clock;
+    qint64 m_foreignPressAt = -1;
 };
 
 } // namespace ol

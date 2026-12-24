@@ -427,6 +427,7 @@ Window {
 
         ControlBar {
             id: controlBar
+            objectName: "controlBar"
             player: root.player
             shell: root.shell
             actions: root.actions

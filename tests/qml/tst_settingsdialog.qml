@@ -12,6 +12,8 @@ Item {
     width: 900
     height: 600
 
+    ToolTip { id: tip; text: "a tooltip"; parent: Overlay.overlay }
+
     SettingsDialog {
         id: dialog
         parent: Overlay.overlay
@@ -94,6 +96,16 @@ Item {
             const list = findChild(dialog.contentItem, "settingsList")
             // Interface language and the two subtitle languages.
             tryCompare(list, "count", 3)
+        }
+
+        function test_tooltipsAreNotOpenPopups() {
+            dialog.close()
+            tryVerify(() => !dialog.visible)
+            verify(!fixture.popupOpen(root))
+            tip.open()
+            tryVerify(() => tip.opened)
+            verify(!fixture.popupOpen(root)) // takes no clicks or wheel turns
+            tip.close()
         }
 
         function test_wheelStaysInOpenPopups() {
