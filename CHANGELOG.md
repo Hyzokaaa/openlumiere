@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.1.0-beta.7] - 2026-12-23
+
+### English
+#### New
+- Themes in Options › Appearance — dark, pure black or graphite
+- Pick the accent colour — eight of ours, your system's, or any colour you like
+- Tint the background — a touch of colour in the panels and menus, which stay dark
+- See-through panels — the video fills the window and the controls float over it, blurred behind like frosted glass
+
+#### Fixed
+- Checking for updates works even when GitHub limits how often it can be asked — common when many people share one internet connection; if it still fails, OpenLumière tries again within the hour
+- Settings made in a newer version are no longer lost when you open an older one
+- Double clicking a menu or a button no longer pauses the video or turns fullscreen on
+- The mouse wheel changes the volume even while a tooltip is showing
+
+### Español
+#### Nuevo
+- Temas en Opciones › Apariencia: oscuro, negro puro o grafito
+- Elige el color de acento: uno de nuestros ocho, el de tu sistema o el que quieras
+- Tiñe el fondo: un toque de color en los paneles y menús, que siguen siendo oscuros
+- Paneles transparentes: el vídeo ocupa toda la ventana y los controles flotan encima, con lo de detrás desenfocado como un cristal esmerilado
+
+#### Corregido
+- Buscar actualizaciones funciona aunque GitHub limite las consultas, algo habitual cuando mucha gente comparte la misma conexión; si aun así falla, OpenLumière lo vuelve a intentar en menos de una hora
+- Los ajustes hechos en una versión más nueva ya no se pierden al abrir una más antigua
+- Hacer doble clic en un menú o en un botón ya no pausa el vídeo ni pone la pantalla completa
+- La rueda del ratón cambia el volumen aunque haya un tooltip a la vista
+
 ## [0.1.0-beta.6] - 2026-12-21
 
 ### English
