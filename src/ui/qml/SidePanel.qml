@@ -20,6 +20,8 @@ Rectangle {
     readonly property bool showingSubtitles: shell.panel === ShellVm.Subtitles
 
     color: Theme.glass(Theme.panel)
+    // Never spill over the control bar, whatever the content.
+    clip: true
 
     Rectangle {
         anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
@@ -167,6 +169,9 @@ Rectangle {
         ColumnLayout {
             visible: !panel.showingSubtitles
             Layout.fillWidth: true
+            // As wide as the panel, whatever a long text inside would like.
+            Layout.preferredWidth: 0
+            Layout.minimumWidth: 0
             Layout.fillHeight: true
             spacing: 0
 
@@ -281,6 +286,9 @@ Rectangle {
         ColumnLayout {
             visible: panel.showingSubtitles
             Layout.fillWidth: true
+            // As wide as the panel, whatever a long text inside would like.
+            Layout.preferredWidth: 0
+            Layout.minimumWidth: 0
             Layout.fillHeight: true
             spacing: 0
 
@@ -290,12 +298,36 @@ Rectangle {
                 Layout.bottomMargin: 6
                 text: qsTr("Tracks")
             }
-            Repeater {
+            // A film may bring many tracks: they scroll in their own space,
+            // so adjusting and searching stay in sight below.
+            ListView {
+                id: trackList
+                objectName: "trackList"
+                Layout.fillWidth: true
+                Layout.preferredHeight: Math.min(contentHeight, Math.max(4 * 40, panel.height * 0.38))
+                clip: true
+                interactive: contentHeight > height
+                boundsBehavior: Flickable.StopAtBounds
                 model: panel.player.subtitleTracks
+                ScrollBar.vertical: ScrollBar { policy: trackList.interactive ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff }
+                // The one on screen in sight when the tab opens.
+                function showCurrent() {
+                    const tracks = panel.player.subtitleTracks
+                    for (let i = 0; i < tracks.length; ++i)
+                        if (tracks[i].selected) {
+                            positionViewAtIndex(i, ListView.Contain)
+                            return
+                        }
+                }
+                onCountChanged: Qt.callLater(showCurrent)
+                Connections {
+                    target: panel
+                    function onShowingSubtitlesChanged() { if (panel.showingSubtitles) Qt.callLater(trackList.showCurrent) }
+                }
                 delegate: Row_ {
                     id: trackRow
                     required property var modelData
-                    Layout.fillWidth: true
+                    width: ListView.view.width
                     current: modelData.selected
                     TapHandler { onTapped: panel.actions.trigger("tracks.selectSubtitle", trackRow.modelData.id) }
                     RowLayout {
@@ -410,6 +442,9 @@ Rectangle {
                     }
                     Text {
                         Layout.fillWidth: true
+                        // What is left beside the button, in as many lines
+                        // as it takes (not the width of one long line).
+                        Layout.preferredWidth: 0
                         visible: !panel.subtitles.canSync && !panel.subtitles.syncing
                         text: qsTr("Only subtitles from a file can be synced.")
                         color: Theme.textMuted

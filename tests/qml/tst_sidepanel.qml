@@ -95,6 +95,30 @@ Item {
             return null
         }
 
+        function test_manyTracksLeaveTheSearchInSight() {
+            // A film with many subtitle tracks: they scroll, searching stays.
+            testActions.trigger("view.toggleSubtitlePanel")
+            const langs = ["kor", "spa", "fre", "eng", "chi", "ara", "dan", "per", "fin", "ind", "nno", "rum", "vie", "ger", "ita", "jpn", "por"]
+            for (const l of langs)
+                fixture.addSubtitleFile("/data/subtitles/Film." + l + ".srt")
+            tryVerify(() => testPlayer.subtitleTracks.length >= langs.length)
+            const list = findChild(panel, "trackList")
+            tryVerify(() => list.interactive)           // it scrolls…
+            verify(list.height < list.contentHeight)
+            const search = findChild(panel, "searchButton")
+            const at = search.mapToItem(panel, 0, 0)
+            verify(at.y + search.height <= panel.height) // …and the search is in the panel
+            verify(at.x + search.width <= panel.width)   // (not pushed out to the right)
+            if (fixture.shotsDir.length > 0) {
+                waitForRendering(panel)
+                grabImage(root).save(fixture.shotsDir + "/panel-many-tracks.png")
+            }
+            console.log("DBG", search.enabled, search.visible, at.y, search.height, panel.height, testPlayer.hasMedia, list.height, list.contentHeight)
+            mouseClick(search)                           // reachable: the search starts
+            fixture.reportSearch()
+            tryCompare(findChild(panel, "resultsView"), "count", 2)
+        }
+
         function test_subtitleTabSaysWhatHappened() {
             testActions.trigger("view.toggleSubtitlePanel")
             // Files are named by language, embedded tracks say where they are.
