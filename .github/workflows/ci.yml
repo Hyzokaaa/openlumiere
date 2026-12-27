@@ -30,6 +30,8 @@ env:
   ENGINE_URL: https://github.com/Hyzokaaa/SubHunter/releases/download/engine-v1.7.3
   ENGINE_ZIP_WINDOWS: subhunter-engine-1.7.3-windows-x86_64.zip
   ENGINE_SHA256_WINDOWS: c94a63f123d82883c0ff23302610c046a76873c3dd26d7fca920cd85e7f3799e
+  ENGINE_ZIP_LINUX: subhunter-engine-1.7.3-linux-x86_64.zip
+  ENGINE_SHA256_LINUX: bb0e47a178f32975b47c1e4b961d574ed8d266577c9d2ceb80a71af98b35dd55
   ENGINE_ZIP_MACOS: subhunter-engine-1.7.3-macos-arm64.zip
   ENGINE_SHA256_MACOS: 4b207bff24b18350d8717d8eb901ca6360e13278bea0aeebd2801cd9b9584104
 
@@ -134,6 +136,40 @@ jobs:
         with:
           name: openlumiere-linux-flatpak-${{ github.sha }}
           path: OpenLumiere-linux-x86_64.flatpak
+          retention-days: 14
+
+  # The Debian package, against Debian's own Qt and mpv (Debian 13 or newer).
+  # Every push: it also proves the code still builds with Qt 6.8.
+  linux-deb:
+    runs-on: ubuntu-latest
+    container:
+      image: debian:trixie
+    steps:
+      - name: Tools for the checkout
+        run: apt-get update -qq && apt-get install -y -qq --no-install-recommends git ca-certificates curl >/dev/null
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the build number counts the commits
+      - name: Build number (experimental builds)
+        if: env.EXPERIMENTAL == 'true'
+        shell: bash
+        run: |
+          git config --global --add safe.directory "$PWD"
+          git rev-list --count HEAD > build-number
+      - name: Subtitle engine
+        run: |
+          curl -fsSL -o /tmp/engine.zip "$ENGINE_URL/$ENGINE_ZIP_LINUX"
+          echo "$ENGINE_SHA256_LINUX  /tmp/engine.zip" | sha256sum -c -
+      - name: Build, test and package
+        run: bash packaging/linux/deb/build-deb.sh /tmp/engine.zip deb
+      - name: Install and self-test
+        run: |
+          apt-get install -y -qq ./deb/openlumiere_*.deb >/dev/null
+          QT_QPA_PLATFORM=offscreen openlumiere --self-test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openlumiere-linux-deb-${{ github.sha }}
+          path: deb/openlumiere_*.deb
           retention-days: 14
 
   windows:
@@ -412,7 +448,7 @@ jobs:
   # it a pre-release. Notes: that version's section of CHANGELOG.md.
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [architecture, sanitizers, linux-flatpak, windows, macos]
+    needs: [architecture, sanitizers, linux-flatpak, linux-deb, windows, macos]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -430,7 +466,7 @@ jobs:
           version="${GITHUB_REF_NAME#v}"
           cd assets
           for f in OpenLumiere-*; do mv "$f" "${f/OpenLumiere-/OpenLumiere-$version-}"; done
-          sha256sum OpenLumiere-* > SHA256SUMS
+          sha256sum OpenLumiere-* openlumiere_*.deb > SHA256SUMS
           cd ..
           # The changelog section of this version, up to the next "## [".
           awk -v v="$version" '$0 ~ "^## \\[" v "\\]" {on=1; next} /^## \[/ {on=0} on' CHANGELOG.md > notes.md

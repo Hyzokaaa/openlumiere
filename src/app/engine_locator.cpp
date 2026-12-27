@@ -25,9 +25,11 @@ std::optional<EngineCommand> findSubtitleEngine()
 #endif
         ;
     // Next to the executable (Windows zip, Flatpak); in Contents/Resources on
-    // macOS, where code signing leaves the engine's own files alone.
+    // macOS, where code signing leaves the engine's own files alone; in
+    // lib/openlumiere beside bin on Linux packages (/usr/lib/openlumiere).
     const QString appDir = QCoreApplication::applicationDirPath();
-    for (const QString &dir : {appDir, appDir + QStringLiteral("/../Resources")}) {
+    for (const QString &dir : {appDir, appDir + QStringLiteral("/../Resources"),
+                               appDir + QStringLiteral("/../lib/openlumiere")}) {
         const QString bundled = dir + QStringLiteral("/subhunter-engine/") + exe;
         if (QFileInfo(bundled).isExecutable())
             return EngineCommand{QFileInfo(bundled).canonicalFilePath(), {}};

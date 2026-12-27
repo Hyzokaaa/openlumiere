@@ -77,12 +77,12 @@ private Q_SLOTS:
             QVERIFY(m.bindings().size() > 15);
             for (const auto &[chord, binding] : m.bindings()) {
                 const bool listed = std::ranges::any_of(keyCommands(), [&](const KeyCommand &c) { return c.binding == binding; });
-                QVERIFY2(listed, qPrintable(id + u": " + chord.toString() + u" → " + binding.actionId));
+                QVERIFY2(listed, qPrintable(id + QStringLiteral(": ") + chord.toString() + QStringLiteral(" → ") + binding.actionId));
                 QVERIFY2(!chord.toString().isEmpty(), qPrintable(id));
             }
             // Everyone can open a file, reach Options and pause.
             for (const char *action : {"file.openDialog", "app.settings", "playback.togglePause", "view.escape"})
-                QVERIFY2(!m.bindingsFor(QString::fromLatin1(action)).isEmpty(), qPrintable(id + u": " + QLatin1StringView(action)));
+                QVERIFY2(!m.bindingsFor(QString::fromLatin1(action)).isEmpty(), qPrintable(id + QStringLiteral(": ") + QLatin1StringView(action)));
         }
         QCOMPARE(Keymap::preset(QStringLiteral("nonsense")).bindings().size(), Keymap::defaults().bindings().size());
         // Every group has commands, every command a known group.

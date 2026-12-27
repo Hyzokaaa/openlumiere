@@ -193,7 +193,7 @@ private Q_SLOTS:
         // "90%" now, "90.00%/100" before mpv 0.38: the number in front.
         const QString pos = read("${sub-pos}");
         static const QRegularExpression leading(QStringLiteral("^[0-9.]+"));
-        QVERIFY2(leading.match(pos).captured().toDouble() == 90.0, qPrintable(u"sub-pos: " + pos));
+        QVERIFY2(leading.match(pos).captured().toDouble() == 90.0, qPrintable(QStringLiteral("sub-pos: ") + pos));
         QCOMPARE(read("${sub-ass-override}"), QStringLiteral("force"));
         // Named "outline" since mpv 0.38, "border" before.
         QTRY_COMPARE(read("${?sub-outline-size:${sub-outline-size}}${!sub-outline-size:${sub-border-size}}").toDouble(), 5.0);
